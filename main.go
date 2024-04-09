@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"innoParser/pkg/parser"
 	"innoParser/pkg/sqlclient"
 	"log"
 )
@@ -11,6 +12,16 @@ func main() {
 	if err != nil {
 		log.Fatal("Failed to get the status")
 	}
+	innodbparser, err := parser.NewInnodbStatusParser(status)
+	if err != nil {
+		log.Fatal("Cannot create a new parser")
+	}
 
-	fmt.Println(status)
+	metrics, err := innodbparser.ParseStatus()
+	if err != nil {
+		log.Fatal("Failed to parser the status")
+	}
+	// fmt.Println(status)
+	fmt.Println(metrics)
+
 }

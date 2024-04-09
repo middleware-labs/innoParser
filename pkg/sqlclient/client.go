@@ -14,6 +14,7 @@ type client interface {
 	getVersion() (string, error)
 }
 
+// TODO: Would this be a singleton? Refactor if YES
 type mySQLClient struct {
 	connStr                        string
 	client                         *sql.DB
@@ -24,6 +25,7 @@ type mySQLClient struct {
 
 var _ client = (*mySQLClient)(nil)
 
+// TODO: Have a config file to create this client
 func newMySQLClient() client {
 	driverConf := mysql.Config{
 		User:                 "root",
@@ -115,7 +117,7 @@ func GetInnodbStatus() (string, error) {
 		name    string
 		status  string
 	)
-	query := "SHOW ENGINE INNODB STATUS;"
+	query := "SHOW /*!50000 ENGINE*/ INNODB STATUS;"
 	client := newMySQLClient()
 
 	mysqlClient, ok := client.(*mySQLClient)
