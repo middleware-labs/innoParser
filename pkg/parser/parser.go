@@ -43,21 +43,18 @@ func (parser *InnodbStatusParser) recordAMetric(
 	nameOfMetric string, // Innodb_mutex_spin_waits
 	metricPosition int,
 	rowToParse []string,
-) error {
+) {
 	if len(rowToParse) < metricPosition {
 		err := errors.New("can't find %s metric in the row")
 		parser.recordError(nameOfMetric, err)
-		return err
 	} else {
 		new_metric_value, err := strconv.Atoi(string(rowToParse[metricPosition]))
 		if err != nil {
 			parser.recordError(nameOfMetric, err)
-			return err
 		} else {
 			parser.metrics[nameOfMetric] = int64(new_metric_value)
 		}
 	}
-	return nil
 }
 
 func NewInnodbStatusParser(status string) (*InnodbStatusParser, error) {
@@ -98,14 +95,16 @@ func (parser *InnodbStatusParser) ParseStatus() (map[string]int64, error) {
 			row[i] = item
 		}
 		// At this point, 'row' is a slice of strings
+
+		// TODO: This just looks bad
 		var bufferID int64 = -1
 		if strings.HasPrefix("---BUFFER POOL", line) && len(row) > 2 {
 			if len(row) < 3 {
-				log.Fatalf("Error: Expected at least 3 elements in 'row', got:", len(row))
+				log.Fatalf("Error: Expected at least 3 elements in 'row', got: %d", len(row))
 			} else {
 				buffID, err := strconv.Atoi(row[2])
 				if err != nil {
-					log.Fatalf("Error converting buffer ID to integer:", err)
+					log.Fatalf("Could not convert buffID to int. Got %s", row[2])
 				} else {
 					bufferID = int64(buffID)
 				}
@@ -119,6 +118,16 @@ func (parser *InnodbStatusParser) ParseStatus() (map[string]int64, error) {
 				"Innodb_mutex_spin_waits", //Name of metric
 				3,                         // Metric Position
 				row,                       // Row to parse
+			)
+			parser.recordAMetric(
+				"Innodb_mutex_spin_rounds",
+				5,
+				row,
+			)
+			parser.recordAMetric(
+				"Innodb_mutex_os_waits",
+				8,
+				row,
 			)
 		}
 
