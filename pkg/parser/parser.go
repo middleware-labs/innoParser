@@ -9,63 +9,27 @@ import (
 	"strings"
 )
 
-type MetricRecorder struct {
-	Metrics map[string]int64
-	Errs    map[string][]error
-}
-
-func newMetricRecorder() *MetricRecorder {
-	return &MetricRecorder{
-		Metrics: make(map[string]int64),
-		Errs:    make(map[string][]error),
-	}
-}
-
-func (m *MetricRecorder) recordMetric(metricName string, metricValue int64) {
-	m.Metrics[metricName] = metricValue
-}
-
-func (m *MetricRecorder) recordACummalativeIntMetric(metricName string, metricIncrement int64) {
-	if _, exists := m.Metrics[metricName]; !exists {
-		m.Metrics[metricName] = int64(metricIncrement)
-	} else {
-		m.Metrics[metricName] += int64(metricIncrement)
-	}
-}
-
-func (m *MetricRecorder) recordACummalativeFloatMetric(metricName string, metricIncrement float64) {
-	if _, exists := m.Metrics[metricName]; !exists {
-		m.Metrics[metricName] = int64(metricIncrement)
-	} else {
-		m.Metrics[metricName] += int64(metricIncrement)
-	}
-}
-
-func (metrics *MetricRecorder) recordError(metricName string, err error) error {
-	if _, exists := metrics.Errs[metricName]; !exists {
-		metrics.Errs[metricName] = []error{}
-	}
-	metrics.Errs[metricName] = append(metrics.Errs[metricName], err)
-	return nil
-}
-
 type InnodbStatusParser struct {
 	innodbStatus string
 	recorder     *MetricRecorder
+	mySQLClient  sqlclient.Client
 	ms           IntMetricScraper
 }
 
-func NewInnodbStatusParser() (*InnodbStatusParser, error) {
+func NewInnodbStatusParser(client sqlclient.Client) (*InnodbStatusParser, error) {
 	r := &InnodbStatusParser{
-		recorder: newMetricRecorder(), //error here
-		ms:       &LineMetricScraper{},
+		recorder:    newMetricRecorder(), //error here
+		ms:          &LineMetricScraper{},
+		mySQLClient: client,
 	}
 	return r, nil
 }
 
 func (sp *InnodbStatusParser) SetInnodbStatus() error {
-	innodbStatus, err := sqlclient.GetInnodbStatus()
+
+	innodbStatus, err := sp.mySQLClient.GetInnodbStatus()
 	sp.innodbStatus = innodbStatus
+	fmt.Println(sp.innodbStatus)
 	if err != nil {
 		log.Fatal("Failed to get Innodb status")
 		return err
@@ -460,7 +424,9 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 		prevLine = line
 	}
 	//TODO Add Innodb_checkpoint_age
-	return sp.recorder.Metrics, nil
+	fmt.Println(len(sp.recorder.Metrics))
+	fmt.Println(len(sp.recorder.Errs))
+	return sp.recorder.Metrics, sp.recorder.Errs
 }
 
 func areValuesNumeric(array []string) bool {
