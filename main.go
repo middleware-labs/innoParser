@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"innoParser/pkg/exporter"
 	"innoParser/pkg/parser"
 	"innoParser/pkg/sqlclient"
 	"log"
@@ -33,5 +34,6 @@ func main() {
 			total_errs += 1
 		}
 	}
-	fmt.Println(total_errs)
+
+	pp.Print(exporter.ParseCSV())
 }
