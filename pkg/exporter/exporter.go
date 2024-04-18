@@ -139,21 +139,3 @@ func exportGaugeMetricsToYAML(metrics map[string]GaugeMetricInfoYaml, filename s
 	}
 	return nil
 }
-
-// func exportRateMetricsToYAML(metrics map[string]RateMetricInfoYaml, filename string) error {
-// 	data, err := yaml.Marshal(&metrics)
-// 	if err != nil {
-// 		return err
-// 	}
-
-// 	return os.WriteFile(filename, data, 0644)
-// }
-
-// func exportGagueMetricsToYAML(metrics map[string]GaugeMetricInfoYaml, filename string) error {
-// 	data, err := yaml.Marshal(&metrics)
-// 	if err != nil {
-// 		return err
-// 	}
-
-// 	return os.WriteFile(filename, data, 0644)
-// }

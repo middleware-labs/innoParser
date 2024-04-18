@@ -52,7 +52,8 @@ type GaugeMetricInfoYaml struct {
 	Enabled     bool      `yaml:"enabled"`
 	Description string    `yaml:"description"`
 	Unit        Unit      `yaml:"unit"`
-	gauge       GaugeYaml `yaml:"gauge`
+	Gauge       GaugeYaml `yaml:"gauge"`
+	// gauge       GaugeYaml `yaml:"gauge"`
 }
 
 func NewGaugeMetricInfoYaml(description string, unit Unit) *GaugeMetricInfoYaml {
@@ -60,6 +61,7 @@ func NewGaugeMetricInfoYaml(description string, unit Unit) *GaugeMetricInfoYaml 
 		Enabled:     true,
 		Description: description,
 		Unit:        unit,
-		gauge:       *NewGaugeYaml(),
+		Gauge:       *NewGaugeYaml(),
+		// gauge:       *NewGaugeYaml(),
 	}
 }
