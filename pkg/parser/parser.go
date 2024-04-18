@@ -11,14 +11,14 @@ import (
 
 type InnodbStatusParser struct {
 	innodbStatus string
-	recorder     *MetricRecorder
+	Recorder     *MetricRecorder
 	mySQLClient  sqlclient.Client
 	ms           IntMetricScraper
 }
 
 func NewInnodbStatusParser(client sqlclient.Client) (*InnodbStatusParser, error) {
 	r := &InnodbStatusParser{
-		recorder:    newMetricRecorder(), //error here
+		Recorder:    newMetricRecorder(), //error here
 		ms:          &LineMetricScraper{},
 		mySQLClient: client,
 	}
@@ -47,8 +47,8 @@ func (sp *InnodbStatusParser) recordACummalativeLineMetric(
 	scrapper.MetricPosition = metricPosition
 	scrapper.RowToScrape = rowToScrape
 	metricValue, err := scrapper.readIntMetric()
-	sp.recorder.recordACummalativeIntMetric(metricName, metricValue)
-	sp.recorder.recordError(metricName, err)
+	sp.Recorder.recordACummalativeIntMetric(metricName, metricValue)
+	sp.Recorder.recordError(metricName, err)
 }
 
 func (sp *InnodbStatusParser) recordACummalativeLineMetricFunc(
@@ -63,8 +63,8 @@ func (sp *InnodbStatusParser) recordACummalativeLineMetricFunc(
 	scrapper.RowToScrape = rowToScrape
 	metricValue, err := scrapper.readIntMetric()
 	metricValue = timesfunc(metricValue)
-	sp.recorder.recordACummalativeIntMetric(metricName, metricValue)
-	sp.recorder.recordError(metricName, err)
+	sp.Recorder.recordACummalativeIntMetric(metricName, metricValue)
+	sp.Recorder.recordError(metricName, err)
 }
 
 func (sp *InnodbStatusParser) updateCummulativeFloatMetricByConstantFunc(
@@ -79,15 +79,15 @@ func (sp *InnodbStatusParser) updateCummulativeFloatMetricByConstantFunc(
 	scraper.RowToScrape = rowToScrape
 	metricvalue, err := scraper.readFloatMetric()
 	intMetricvalue := f(metricvalue)
-	sp.recorder.recordACummalativeFloatMetric(metricName, float64(intMetricvalue))
-	sp.recorder.recordError(metricName, err)
+	sp.Recorder.recordACummalativeFloatMetric(metricName, float64(intMetricvalue))
+	sp.Recorder.recordError(metricName, err)
 }
 
 func (sp *InnodbStatusParser) updateCummulativeIntMetricByConstant(
 	metricName string,
 	increment int64,
 ) {
-	sp.recorder.recordACummalativeIntMetric(metricName, increment)
+	sp.Recorder.recordACummalativeIntMetric(metricName, increment)
 }
 
 func (sp *InnodbStatusParser) recordASumMetric(
@@ -100,8 +100,8 @@ func (sp *InnodbStatusParser) recordASumMetric(
 	scrapper.MetricPositions = metricPositions
 	scrapper.RowToScrape = rowToScrape
 	metricValue, err := scrapper.readSumIntMetrics()
-	sp.recorder.recordMetric(metricName, metricValue)
-	sp.recorder.recordError(metricName, err)
+	sp.Recorder.recordMetric(metricName, metricValue)
+	sp.Recorder.recordError(metricName, err)
 }
 
 func (sp *InnodbStatusParser) recordAGaugeLineMetric(
@@ -114,8 +114,8 @@ func (sp *InnodbStatusParser) recordAGaugeLineMetric(
 	scrapper.MetricPosition = metricPosition
 	scrapper.RowToScrape = rowToScrape
 	metricValue, err := scrapper.readIntMetric()
-	sp.recorder.recordMetric(metricName, metricValue)
-	sp.recorder.recordError(metricName, err)
+	sp.Recorder.recordMetric(metricName, metricValue)
+	sp.Recorder.recordError(metricName, err)
 }
 
 func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]error) {
@@ -147,16 +147,16 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			metricName := "Innodb_Buff_ID"
 			if len(row) < 3 {
 				err := fmt.Errorf("error: Expected at least 3 elements in row, got: %d", len(row))
-				sp.recorder.recordError(metricName, err)
+				sp.Recorder.recordError(metricName, err)
 			} else {
 				lineMetricScraper.MetricName = metricName
 				lineMetricScraper.MetricPosition = 2
 				lineMetricScraper.RowToScrape = row
 				metricValue, err := lineMetricScraper.readIntMetric()
 				if err != nil {
-					sp.recorder.recordError(metricName, err)
+					sp.Recorder.recordError(metricName, err)
 				}
-				sp.recorder.recordMetric(metricName, metricValue)
+				sp.Recorder.recordMetric(metricName, metricValue)
 			}
 
 		}
@@ -254,7 +254,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 					sp.recordAGaugeLineMetric("Innodb_pending_normal_aio_writes", 12, row, lineMetricScraper)
 				} else {
 					err := fmt.Errorf("cannot parse <Pending normal aio reads>")
-					sp.recorder.recordError("Pending_normal_aio_reads", err)
+					sp.Recorder.recordError("Pending_normal_aio_reads", err)
 				}
 			} else if len(row) == 18 {
 				// (len(row) == 18) Pending normal aio reads: 0 [0, 0, 0, 0] , aio writes: 0 [0, 0, 0, 0] ,
@@ -274,9 +274,9 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 				sp.recordAGaugeLineMetric("Innodb_pending_aio_log_ios", 6, row, lineMetricScraper)
 				sp.recordAGaugeLineMetric("Innodb_pending_aio_sync_ios", 9, row, lineMetricScraper)
 			} else if len(row) == 7 {
-				sp.recorder.recordMetric("Innodb_pending_ibuf_aio_reads", 0)
-				sp.recorder.recordMetric("Innodb_pending_aio_log_ios", 0)
-				sp.recorder.recordMetric("Innodb_pending_aio_sync_ios", 0)
+				sp.Recorder.recordMetric("Innodb_pending_ibuf_aio_reads", 0)
+				sp.Recorder.recordMetric("Innodb_pending_aio_log_ios", 0)
+				sp.Recorder.recordMetric("Innodb_pending_aio_sync_ios", 0)
 			}
 		} else if strings.Index(line, "Pending flushes (fsync)") == 0 {
 			if len(row) == 4 {
@@ -309,9 +309,9 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			sp.recordAGaugeLineMetric("Innodb_ibuf_merged_inserts", 1, row, lineMetricScraper)
 			sp.recordAGaugeLineMetric("Innodb_ibuf_merged_delete_marks", 4, row, lineMetricScraper)
 			sp.recordAGaugeLineMetric("Innodb_ibuf_merged_deletes", 6, row, lineMetricScraper)
-			// TODO: sp.recorder should have a safer way to access metrics and not accessing it this row
-			Innodb_ibuf_merged := sp.recorder.Metrics["Innodb_ibuf_merged_inserts"] + sp.recorder.Metrics["Innodb_ibuf_merged_delete_marks"] + sp.recorder.Metrics["Innodb_ibuf_merged_deletes"]
-			sp.recorder.recordMetric("Innodb_ibuf_merged", Innodb_ibuf_merged)
+			// TODO: sp.Recorder should have a safer way to access metrics and not accessing it this row
+			Innodb_ibuf_merged := sp.Recorder.Metrics["Innodb_ibuf_merged_inserts"] + sp.Recorder.Metrics["Innodb_ibuf_merged_delete_marks"] + sp.Recorder.Metrics["Innodb_ibuf_merged_deletes"]
+			sp.Recorder.recordMetric("Innodb_ibuf_merged", Innodb_ibuf_merged)
 		} else if strings.Index(line, " merged recs, ") > 0 {
 			// 19817685 inserts, 19817684 merged recs, 3552620 merges
 			sp.recordAGaugeLineMetric("Innodb_ibuf_merged_inserts", 0, row, lineMetricScraper)
@@ -326,7 +326,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			if strings.Index(line, "used cells") > 0 {
 				sp.recordAGaugeLineMetric("Innodb_hash_index_cells_used", 6, row, lineMetricScraper)
 			} else {
-				sp.recorder.recordMetric("Innodb_hash_index_cells_used", 0)
+				sp.Recorder.recordMetric("Innodb_hash_index_cells_used", 0)
 			}
 		} else if strings.Index(line, " log i/o's done, ") > 0 { // ---------------------------------------------------------LOGS--------------------------------------------------------------------------
 			// 3430041 log i/o's done, 17.44 log i/o's/second
@@ -424,9 +424,9 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 		prevLine = line
 	}
 	//TODO Add Innodb_checkpoint_age
-	fmt.Println(len(sp.recorder.Metrics))
-	fmt.Println(len(sp.recorder.Errs))
-	return sp.recorder.Metrics, sp.recorder.Errs
+	fmt.Println(len(sp.Recorder.Metrics))
+	fmt.Println(len(sp.Recorder.Errs))
+	return sp.Recorder.Metrics, sp.Recorder.Errs
 }
 
 func areValuesNumeric(array []string) bool {

@@ -45,6 +45,9 @@ const (
 	ConnectionUnit           Unit = "{connection}" //
 	ErrorUnit                Unit = "{error}"      //
 	BlockUnit                Unit = "{block}"      //
+	WaitUnit                 Unit = "{wait}"
+	WaitPerSecondUnit        Unit = "{wait}/s"
+	IntUnit                  Unit = "1"
 )
 
 // MetricDetail holds the detailed information about each metric
@@ -73,9 +76,7 @@ var INNODB_VARS = map[string]MetricDetail{
 	"Innodb_buffer_pool_read_requests":     {"mysql.innodb.buffer_pool_read_requests", RATE, "Rate of read requests made to the InnoDB buffer pool."},
 	"Innodb_buffer_pool_reads":             {"mysql.innodb.buffer_pool_reads", RATE, "Rate of read operations that required actual disk I/O in the InnoDB buffer pool."},
 	"Innodb_buffer_pool_pages_utilization": {"mysql.innodb.buffer_pool_utilization", GAUGE, "Percentage of the InnoDB buffer pool currently being utilized."},
-}
-
-var OPTIONAL_INNODB_VARS = map[string]MetricDetail{
+	//Optional
 	"Innodb_active_transactions":            {"mysql.innodb.active_transactions", GAUGE, "Current number of active transactions in InnoDB."},
 	"Innodb_buffer_pool_bytes_data":         {"mysql.innodb.buffer_pool_data", GAUGE, "Total number of bytes of data in the InnoDB buffer pool."},
 	"Innodb_buffer_pool_pages_data":         {"mysql.innodb.buffer_pool_pages_data", GAUGE, "Number of data pages in the InnoDB buffer pool."},

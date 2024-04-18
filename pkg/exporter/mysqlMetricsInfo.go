@@ -3,7 +3,7 @@ package exporter
 import "fmt"
 
 /*
-TODO : All these strings type in these structs should be enums.
+TODO : All these strings type in these structs should be enums. I.E. All the metric names or SHOULD IT?
 */
 type Rate struct {
 	valuetype              string
@@ -29,19 +29,21 @@ func newGauge() Gauge {
 	}
 }
 
-type RateMetric struct {
+type RateMetricInfo struct {
 	metricName  string
 	description string
 	unit        Unit
 	sum         Rate
 }
 
-func NewRateMetric(metricName string, description string, isMonotonic bool) (*RateMetric, error) {
+func NewRateMetricInfo(metricName string, description string, isMonotonic bool) (
+	*RateMetricInfo, error,
+) {
 	unit, err := findUnit(metricName)
 	if err != nil {
 		return nil, err
 	}
-	return &RateMetric{
+	return &RateMetricInfo{
 		metricName:  metricName,
 		description: description,
 		unit:        unit,
@@ -49,20 +51,20 @@ func NewRateMetric(metricName string, description string, isMonotonic bool) (*Ra
 	}, nil
 }
 
-type GaugeMetric struct {
+type GaugeMetricInfo struct {
 	metricName  string
 	description string
 	unit        Unit
 	gauge       Gauge
 }
 
-func NewGaugeMetric(metricName string, description string) (*GaugeMetric, error) {
+func NewGaugeMetricInfo(metricName string, description string) (*GaugeMetricInfo, error) {
 	unit, err := findUnit(metricName)
 	if err != nil {
 		return nil, err
 	}
 
-	return &GaugeMetric{
+	return &GaugeMetricInfo{
 		metricName:  metricName,
 		description: description,
 		unit:        unit,
@@ -71,8 +73,11 @@ func NewGaugeMetric(metricName string, description string) (*GaugeMetric, error)
 }
 
 func findUnit(metricName string) (Unit, error) {
-	unit, err := AllMetricInfo.getUnitFromName(metricName)
+	info := AllMetricInfo
+	unit, err := info.getUnitFromName(metricName)
 	if err != nil {
+		// fmt.Println("Cant find unit for metric", metricName)
+		// fmt.Print(err)
 		err := fmt.Errorf("can't find unit for metric: %s", metricName)
 		return "", err
 	}

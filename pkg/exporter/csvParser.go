@@ -36,90 +36,95 @@ func (info MetricsInfoFromCSV) getUnitFromName(metricName string) (Unit, error) 
 
 	perUnit, perUnitOK := metricInfo["per_unit_name"]
 
-	if perUnitOK && perUnit == "second" {
-		unit += "/s" // Append "/s" for per-second units
-	}
-
-	switch unit {
-	case "transaction":
+	if unit == "transaction" {
 		if perUnitOK {
 			return TransactionPerSecondUnit, nil
 		}
 		return TransactionUnit, nil
-	case "byte":
+	} else if unit == "byte" {
 		if perUnitOK {
 			return BytePerSecondUnit, nil
 		}
 		return ByteUnit, nil
-	case "node":
+	} else if unit == "node" {
 		return NodeUnit, nil
-	case "fraction":
+	} else if unit == "fraction" {
 		if perUnitOK {
 			return FractionPerSecondUnit, nil
 		}
 		return FractionUnit, nil
-	case "nanosecond":
+	} else if unit == "nanosecond" {
 		return NanosecondUnit, nil
-	case "mebibyte":
+	} else if unit == "mebibyte" {
 		return MebibyteUnit, nil
-	case "row":
+	} else if unit == "row" {
 		if perUnitOK {
 			return RowPerSecondUnit, nil
 		}
 		return RowUnit, nil
-	case "operation":
+	} else if unit == "operation" {
 		if perUnitOK {
 			return OperationPerSecondUnit, nil
 		}
 		return OperationUnit, nil
-	case "page":
+	} else if unit == "page" {
 		if perUnitOK {
 			return PagePerSecondUnit, nil
 		}
 		return PageUnit, nil
-	case "read":
+	} else if unit == "read" {
 		if perUnitOK {
 			return ReadPerSecondUnit, nil
 		}
 		return ReadUnit, nil
-	case "write":
+	} else if unit == "write" {
 		if perUnitOK {
 			return WritePerSecondUnit, nil
 		}
 		return WriteUnit, nil
-	case "ms":
+	} else if unit == "wait" {
+		if perUnitOK {
+			return WaitPerSecondUnit, nil
+		}
+		return WaitUnit, nil
+	} else if unit == "ms" {
 		return MicrosecondUnit, nil
-	case "lock":
+	} else if unit == "lock" {
 		return LockUnit, nil
-	case "query":
+	} else if unit == "query" {
 		if perUnitOK {
 			return QueryPerSecondUnit, nil
 		}
 		return QueryUnit, nil
-	case "percent":
+	} else if unit == "percent" {
 		return PercentUnit, nil
-
-	case "hit":
+	} else if unit == "hit" {
 		if perUnitOK {
 			return HitPerSecondUnit, nil
 		}
 		return "", nil // As there is only hit/s unit
-	case "miss":
+	} else if unit == "miss" {
 		if perUnitOK {
 			return MissPerSecondUnit, nil
 		}
 		return "", nil // As there is only miss/s unit
-	case "thread":
+	} else if unit == "flush" {
+		return FlushUnit, nil
+	} else if unit == "thread" {
 		return ThreadUnit, nil
-	case "connection":
+	} else if unit == "connection" {
 		return ConnectionUnit, nil
-	case "error":
+	} else if unit == "error" {
 		return ErrorUnit, nil
-	case "block":
+	} else if unit == "block" {
 		return BlockUnit, nil
-
-	default:
-		return "", fmt.Errorf("unknown unit type for %s metric: %s", metricName, unit)
+	} else if unit == "" {
+		return IntUnit, nil
+	} else {
+		fmt.Println("Unit found in the INFO: ", unit)
+		fmt.Println("Per unit found in the INFO: ", perUnit)
+		fmt.Println("For the metric:", metricName)
+		return "UNKNOWN", fmt.Errorf("unknown unit type for %s metric: %s", metricName, unit)
 	}
 }
 

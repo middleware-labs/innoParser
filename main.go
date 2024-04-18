@@ -26,7 +26,7 @@ func main() {
 
 	// fmt.Println(metrics)
 	pp.Print(metrics)
-	pp.Print(errs)
+	// pp.Print(errs)
 	total_errs := 0
 	for key, val := range errs {
 		if errs[key][0] != nil {
@@ -35,5 +35,9 @@ func main() {
 		}
 	}
 
-	pp.Print(exporter.ParseCSV())
+	exporter := exporter.NewExporter(*innodbparser.Recorder)
+	exporter.Export()
+	pp.Print(exporter.AllGaugeMetricInfo)
+	pp.Print(exporter.AllRateMetricInfo)
+	pp.Print(exporter.Errs)
 }
