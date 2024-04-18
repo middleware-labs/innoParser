@@ -3,6 +3,10 @@ package exporter
 import (
 	"fmt"
 	"innoParser/pkg/parser"
+	"log"
+	"os"
+
+	"gopkg.in/yaml.v2"
 )
 
 type Exporter struct {
@@ -69,4 +73,87 @@ func (ex *Exporter) Export() {
 			// pp.Print(gaugeMetricInfo)
 		}
 	}
+
+	for _, rateMetricInfo := range ex.AllRateMetricInfo {
+		metricYaml := map[string]RateMetricInfoYaml{
+			rateMetricInfo.metricName: *NewRateMetricInfoYaml(
+				rateMetricInfo.description, rateMetricInfo.unit, rateMetricInfo.sum.monotonic,
+			),
+		}
+		_ = metricYaml
+		err := exportRateMetricsToYAML(metricYaml, "metrics.yaml")
+		if err != nil {
+			log.Fatalf("Failed to write metrics to YAML: %v", err)
+		}
+	}
+
+	for _, gaugeMetricInfo := range ex.AllGaugeMetricInfo {
+		metricYaml := map[string]GaugeMetricInfoYaml{
+			gaugeMetricInfo.metricName: *NewGaugeMetricInfoYaml(
+				gaugeMetricInfo.description, gaugeMetricInfo.unit,
+			),
+		}
+		_ = metricYaml
+		err := exportGaugeMetricsToYAML(metricYaml, "metrics.yaml")
+		if err != nil {
+			log.Fatalf("Failed to write metrics to YAML: %v", err)
+		}
+	}
 }
+func exportRateMetricsToYAML(metrics map[string]RateMetricInfoYaml, filename string) error {
+	data, err := yaml.Marshal(&metrics)
+	if err != nil {
+		return err
+	}
+
+	// Open the file in append mode, create it if it doesn't exist
+	file, err := os.OpenFile(filename, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	// Write the YAML data to the file, appending it
+	if _, err = file.Write(data); err != nil {
+		return err
+	}
+	return nil
+}
+
+func exportGaugeMetricsToYAML(metrics map[string]GaugeMetricInfoYaml, filename string) error {
+	data, err := yaml.Marshal(&metrics)
+	if err != nil {
+		return err
+	}
+
+	// Open the file in append mode, create it if it doesn't exist
+	file, err := os.OpenFile(filename, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	// Write the YAML data to the file, appending it
+	if _, err = file.Write(data); err != nil {
+		return err
+	}
+	return nil
+}
+
+// func exportRateMetricsToYAML(metrics map[string]RateMetricInfoYaml, filename string) error {
+// 	data, err := yaml.Marshal(&metrics)
+// 	if err != nil {
+// 		return err
+// 	}
+
+// 	return os.WriteFile(filename, data, 0644)
+// }
+
+// func exportGagueMetricsToYAML(metrics map[string]GaugeMetricInfoYaml, filename string) error {
+// 	data, err := yaml.Marshal(&metrics)
+// 	if err != nil {
+// 		return err
+// 	}
+
+// 	return os.WriteFile(filename, data, 0644)
+// }

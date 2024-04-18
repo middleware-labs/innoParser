@@ -1,12 +1,15 @@
 package exporter
 
-import "fmt"
+import (
+	"fmt"
+)
 
 /*
 TODO : All these strings type in these structs should be enums. I.E. All the metric names or SHOULD IT?
 */
 type Rate struct {
 	valuetype              string
+	input_type             string
 	monotonic              bool
 	aggregationTemporality string
 }
@@ -14,18 +17,19 @@ type Rate struct {
 func newRate(isMonotonic bool) Rate {
 	return Rate{
 		valuetype:              "int",
+		input_type:             "string",
 		monotonic:              isMonotonic,
 		aggregationTemporality: "cummulative",
 	}
 }
 
 type Gauge struct {
-	value_type string
+	valuetype string
 }
 
 func newGauge() Gauge {
 	return Gauge{
-		value_type: "int",
+		valuetype: "int",
 	}
 }
 
