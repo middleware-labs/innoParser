@@ -3,7 +3,6 @@ package sqlclient
 import (
 	"database/sql"
 	"fmt"
-	"log"
 	"time"
 
 	"github.com/go-sql-driver/mysql"
@@ -94,7 +93,7 @@ func (c *MySQLClient) GetInnodbStatus() (string, error) {
 	query := "SHOW /*!50000 ENGINE*/ INNODB STATUS;"
 
 	if err := c.Connect(); err != nil {
-		log.Fatalf("Failed to connect to database: %v", err)
+		return "", err
 	}
 	fmt.Println("Connected to the database successfully")
 

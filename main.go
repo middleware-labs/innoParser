@@ -37,7 +37,7 @@ func main() {
 
 	exporter := exporter.NewExporter(*innodbparser.Recorder)
 	exporter.Export()
-	pp.Print(exporter.AllGaugeMetricInfo)
-	pp.Print(exporter.AllRateMetricInfo)
+	// pp.Print(exporter.AllGaugeMetricInfo)
+	// pp.Print(exporter.AllRateMetricInfo)
 	pp.Print(exporter.Errs)
 }

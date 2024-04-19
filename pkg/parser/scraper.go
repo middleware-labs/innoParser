@@ -45,6 +45,11 @@ func (mr *LineMetricScraper) readIntMetric() (int64, error) {
 			mr.Errs = append(mr.Errs, err)
 			return -1, err
 		}
+		if newMetricValue < 0 {
+			err := fmt.Errorf("the value of metric %s should not be negetive", mr.MetricName)
+			mr.Errs = append(mr.Errs, err)
+			return -1, err
+		}
 		return int64(newMetricValue), nil
 	}
 }
@@ -83,20 +88,3 @@ func (mr *LineMetricScraper) readFloatMetric() (float64, error) {
 	}
 
 }
-
-// func (mr *LineMetricScraper) updateCummulativeIntMetric() (int64, error) {
-// 	if len(mr.RowToScrape) <= mr.MetricPosition {
-// 		err := fmt.Errorf("cannot find metric %s in the", mr.MetricName)
-// 		mr.Errs = append(mr.Errs, err)
-// 	} else {
-// 		newMetricIncrement, err := strconv.Atoi(string(mr.RowToScrape[mr.MetricPosition]))
-// 		if err != nil {
-// 			mr.Errs = append(mr.Errs, err)
-// 			return -1, err
-// 		} else {
-// 			if _, ex
-// 		}
-
-// 	}
-
-// }

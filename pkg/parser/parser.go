@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/k0kubun/pp"
 )
 
 type InnodbStatusParser struct {
@@ -31,7 +33,7 @@ func (sp *InnodbStatusParser) SetInnodbStatus() error {
 	sp.innodbStatus = innodbStatus
 	fmt.Println(sp.innodbStatus)
 	if err != nil {
-		log.Fatal("Failed to get Innodb status")
+		fmt.Errorf("failed to get Innodb status")
 		return err
 	}
 	return nil
@@ -141,7 +143,8 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 		}
 		var bufferID int64 = -1
 		_ = bufferID
-
+		pp.Println("----------------------------------------------------------")
+		pp.Println(row)
 		if strings.HasPrefix("---BUFFER POOL", line) && len(row) > 2 {
 
 			metricName := "Innodb_Buff_ID"
