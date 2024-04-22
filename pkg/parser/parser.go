@@ -192,6 +192,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			sp.recordAGaugeLineMetric("Innodb_x_lock_spin_rounds", 4, row, lineMetricScraper)
 			sp.recordAGaugeLineMetric("Innodb_x_lock_os_waits", 7, row, lineMetricScraper)
 		} else if strings.Index(line, "seconds the semaphore:") > 0 {
+			// --Thread 907205 has waited at handler/ha_innodb.cc line 7156 for 1.00 seconds the semaphore:
 			sp.updateCummulativeIntMetricByConstant("Innodb_semaphore_waits", 1)
 			// sp.recordACummalativeLineMetric("Innodb_semaphore_wait_time")
 			f := func(val float64) int64 { return int64(val * 1000) } // TODO
