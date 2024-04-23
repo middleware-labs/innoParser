@@ -25,23 +25,6 @@ func newTestParser(
 	}, nil
 }
 
-// For cummulative read a row twice and check of incremented by the same constant.
-// func (tp *TestParser) TestCumulativeMetric(t *testing.T, metricName string, want int64, shouldSucceed bool) error {
-// 	client := sqlclient.NewMockMySQLClient("example_output_populated")
-// 	parser, err := NewInnodbStatusParser(client)
-// 	if err != nil {
-// 		err := fmt.Errorf("could not create a new parser for testing %s", err.Error())
-// 		// log.Error("could not create new parser for testing")
-// 		return err
-// 	}
-// 	metrics, errs := parser.ParseStatus()
-
-// 	if shouldSucceed {
-
-// 	}
-
-// }
-
 func (tp *TestParser) TestMetricParse(
 	t *testing.T,
 	testSlice []string,
@@ -61,6 +44,7 @@ func (tp *TestParser) TestMetricParse(
 	parser.SetInnodbStatusFromSlice(testSlice)
 	metrics, errs := parser.ParseStatus()
 	pp.Println(metrics)
+	pp.Println(errs)
 	if shouldSucceed {
 
 		// First, ensure the number of metrics to test matches expectations
@@ -109,66 +93,41 @@ func (tp *TestParser) TestMetricParse(
 		}
 	}
 	return nil
-	// Additional check to ensure some metrics are parsed
 }
 
-// func (tp *TestParser) TestMetricParse(
-// 	t *testing.T,
-// 	testSlice []string,
-// 	want map[string]int64,
-// 	metricNames []string,
-// 	shouldSucceed bool,
-// ) {
+func TestFullParse(t *testing.T) {
+	t.Run("Constructor test", func(t *testing.T) {
+		client := sqlclient.NewMockMySQLClient("example_output_populated")
+		// Assume no error on client setup
+		parser, err := NewInnodbStatusParser(client)
+		assert.NoError(t, err)
+		assert.NotNil(t, parser.Recorder)
+		assert.Equal(t, client, parser.mySQLClient)
+	})
 
-// 	assert.Len(t, metricNames, len(want))
-// 	tp.parser.SetInnodbStatusFromSlice(testSlice)
-// 	metrics, errs := tp.parser.ParseStatus()
-// 	for key, expectedValue := range want {
-// 		if metricValue, exists := metrics[key]; exists {
-// 			assert.Equal(t, expectedValue, metricValue, "Mismatch for metric %s: expected %d, got %d", key, expectedValue, metricValue)
-// 		} else {
-// 			assert.Failf(t, "Metric %s does not exist in parsed results", key)
-// 		}
-// 	}
+	t.Run("Successful SetInnodbStatus ParseStatus", func(t *testing.T) {
+		client := sqlclient.NewMockMySQLClient("example_output_populated")
 
-// 	for key, errors := range errs {
-// 		for _, err := range errors {
-// 			assert.Nil(t, err, "Expected no error but got an error for key"+key)
-// 			// }
-// 		}
-// 		assert.Greater(t, len(metrics), 0)
-// 	}
+		parser, err := NewInnodbStatusParser(client)
+		assert.NoError(t, err)
 
-// func TestFullParse(t *testing.T) {
-// 	t.Run("Constructor test", func(t *testing.T) {
-// 		client := sqlclient.NewMockMySQLClient("example_output_populated")
-// 		// Assume no error on client setup
-// 		parser, err := NewInnodbStatusParser(client)
-// 		assert.NoError(t, err)
-// 		assert.NotNil(t, parser.Recorder)
-// 		assert.Equal(t, client, parser.mySQLClient)
-// 	})
+		err = parser.SetInnodbStatus()
+		assert.NoError(t, err)
 
-// 	t.Run("Successful SetInnodbStatus ParseStatus", func(t *testing.T) {
-// 		client := sqlclient.NewMockMySQLClient("example_output_populated")
+		metrics, errs := parser.ParseStatus()
+		pp.Println(metrics)
+		pp.Println(errs)
+		for key, errors := range errs {
+			for _, err := range errors {
+				assert.Nil(t, err, fmt.Sprintf("Expected no error for key %s, but got an error", key))
+			}
+		}
 
-// 		parser, err := NewInnodbStatusParser(client)
-// 		assert.NoError(t, err)
+		assert.Greater(t, len(metrics), 0) // Check that some metrics were parsed
+	})
 
-// 		err = parser.SetInnodbStatus()
-// 		assert.NoError(t, err)
+}
 
-// 		metrics, errs := parser.ParseStatus()
-// 		for key, errors := range errs {
-// 			for _, err := range errors {
-// 				assert.Nil(t, err, fmt.Sprintf("Expected no error for key %s, but got an error", key))
-// 			}
-// 		}
-
-// 		assert.Greater(t, len(metrics), 0) // Check that some metrics were parsed
-// 	})
-
-// }
 func TestSemaphoreParse(t *testing.T) {
 	t.Run("Successful Mutex spin waits", func(t *testing.T) {
 		testSlice := []string{
@@ -473,4 +432,345 @@ func TestSemaphoreParse(t *testing.T) {
 	})
 }
 
-//TODO thinking about testing strats for transactions. It would require some more thought.
+func TestInsertBufferAndAdaptiveHashRate(t *testing.T) {
+	t.Run("Successful Ibuf metrics recording", func(t *testing.T) {
+		pp.Println("For test: Successful Ibuf metrics recording-------------------------------------")
+
+		testSlice := []string{
+			"Ibuf for space 0: size 1, free list len 887, seg size 889, is not empty\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_ibuf_size":         1,
+			"Innodb_ibuf_free_list":    887,
+			"Innodb_ibuf_segment_size": 889,
+		}
+
+		metricNames := []string{
+			"Innodb_ibuf_size",
+			"Innodb_ibuf_free_list",
+			"Innodb_ibuf_segment_size",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful Ibuf metrics with missing segments", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful Ibuf metrics with missing segments")
+		testSlice := []string{
+			"Ibuf for space 0: size 1, free list len 887,\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_ibuf_size":      1,
+			"Innodb_ibuf_free_list": 887,
+			// "Innodb_ibuf_segment_size" is not recorded because the segment size is missing
+		}
+
+		metricNames := []string{
+			"Innodb_ibuf_size",
+			"Innodb_ibuf_free_list",
+			"Innodb_ibuf_segment_size",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful Ibuf metrics with incorrect format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful Ibuf metrics with incorrect format")
+		testSlice := []string{
+			"Ibuf for something else: size 1, free list len 887, seg size 889, is not empty\n",
+		}
+
+		want := map[string]int64{} // No metrics should be recorded because the line does not match the expected pattern
+
+		metricNames := []string{
+			"Innodb_ibuf_size",
+			"Innodb_ibuf_free_list",
+			"Innodb_ibuf_segment_size",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	//This is failing. TOMMORROW
+	t.Run("Successful Ibuf metrics recording with merges", func(t *testing.T) {
+		pp.Println("For test: Successful Ibuf metrics recording with merges-------------------------------------")
+
+		testSlice := []string{
+			"Ibuf: size 1, free list len 4634, seg size 4636, 10 merges",
+		}
+
+		want := map[string]int64{
+			"Innodb_ibuf_size":         1,
+			"Innodb_ibuf_free_list":    4634,
+			"Innodb_ibuf_segment_size": 4636,
+			"Innodb_ibuf_merges":       10,
+		}
+
+		metricNames := []string{
+			"Innodb_ibuf_size",
+			"Innodb_ibuf_free_list",
+			"Innodb_ibuf_segment_size",
+			"Innodb_ibuf_merges",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Successful Ibuf metrics recording without merges", func(t *testing.T) {
+		pp.Println("For test: Successful Ibuf metrics recording without merges-------------------------------------")
+
+		testSlice := []string{
+			"Ibuf: size 1, free list len 4634, seg size 4636",
+		}
+
+		want := map[string]int64{
+			"Innodb_ibuf_size":         1,
+			"Innodb_ibuf_free_list":    4634,
+			"Innodb_ibuf_segment_size": 4636,
+			// "Innodb_ibuf_merges" is not recorded because the 'merges' field is absent
+		}
+
+		metricNames := []string{
+			"Innodb_ibuf_size",
+			"Innodb_ibuf_free_list",
+			"Innodb_ibuf_segment_size",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful Ibuf metrics recording with incorrect format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful Ibuf metrics recording with incorrect format")
+		testSlice := []string{
+			"Ibuf wrong format data\n",
+		}
+
+		want := map[string]int64{} // No metrics should be recorded because the line does not match the expected pattern
+
+		metricNames := []string{
+			"Innodb_ibuf_size",
+			"Innodb_ibuf_free_list",
+			"Innodb_ibuf_segment_size",
+			"Innodb_ibuf_merges",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Successful merged operations metric recording", func(t *testing.T) {
+		pp.Println("For test: Successful merged operations metric recording-------------------------------------")
+
+		testSlice := []string{
+			"merged operations:\n",
+			"insert 593983, delete mark 387006, delete 73092",
+		}
+
+		want := map[string]int64{
+			"Innodb_ibuf_merged_inserts":      593983,
+			"Innodb_ibuf_merged_delete_marks": 387006,
+			"Innodb_ibuf_merged_deletes":      73092,
+			"Innodb_ibuf_merged":              1054081, // Sum of all operations
+		}
+
+		metricNames := []string{
+			"Innodb_ibuf_merged_inserts",
+			"Innodb_ibuf_merged_delete_marks",
+			"Innodb_ibuf_merged_deletes",
+			"Innodb_ibuf_merged",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful merged operations metric recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful merged operations metric recording with incomplete data")
+		testSlice := []string{
+			"merged operations:\n",
+			"insert 593983, delete mark, delete 73092 \n", // 'delete mark' value missing
+		}
+
+		want := map[string]int64{
+			"Innodb_ibuf_merged_inserts": 593983,
+			// "Innodb_ibuf_merged_delete_marks" not recorded because value is missing
+			"Innodb_ibuf_merged_deletes": 73092,
+			// "Innodb_ibuf_merged" should not be calculated because not all metrics are available
+		}
+
+		metricNames := []string{
+			"Innodb_ibuf_merged_inserts",
+			"Innodb_ibuf_merged_delete_marks",
+			"Innodb_ibuf_merged_deletes",
+			"Innodb_ibuf_merged",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful merged operations metric recording with incorrect format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful merged operations metric recording with incorrect format")
+		testSlice := []string{
+			"merged operations: \n", // Followed by an incorrectly formatted data string
+			"delete mark 387006 incorrect format \n",
+		}
+
+		want := map[string]int64{} // No metrics should be recorded because the line does not match the expected pattern
+
+		metricNames := []string{
+			"Innodb_ibuf_merged_inserts",
+			"Innodb_ibuf_merged_delete_marks",
+			"Innodb_ibuf_merged_deletes",
+			"Innodb_ibuf_merged",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful merged recs metrics recording", func(t *testing.T) {
+		pp.Println("For test: Successful merged recs metrics recording-------------------------------------")
+
+		testSlice := []string{
+			"19817685 inserts, 19817684 merged recs, 3552620 merges",
+		}
+
+		want := map[string]int64{
+			"Innodb_ibuf_merged_inserts": 19817685,
+			"Innodb_ibuf_merged":         19817684,
+			"Innodb_ibuf_merges":         3552620,
+		}
+
+		metricNames := []string{
+			"Innodb_ibuf_merged_inserts",
+			"Innodb_ibuf_merged",
+			"Innodb_ibuf_merges",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful merged recs metrics recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful merged recs metrics recording with incomplete data")
+		testSlice := []string{
+			"19817685 inserts, 3552620 merges", // missing 'merged recs'
+		}
+
+		want := map[string]int64{
+			"Innodb_ibuf_merged_inserts": 19817685,
+			// "Innodb_ibuf_merged" is not recorded because the 'merged recs' count is missing
+			"Innodb_ibuf_merges": 3552620,
+		}
+
+		metricNames := []string{
+			"Innodb_ibuf_merged_inserts",
+			"Innodb_ibuf_merged",
+			"Innodb_ibuf_merges",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful merged recs metrics recording with incorrect format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful merged recs metrics recording with incorrect format")
+		testSlice := []string{
+			"inserts 19817685, recs merged 19817684, merges 3552620", // incorrect keyword order and labels
+		}
+
+		want := map[string]int64{} // No metrics should be recorded due to incorrect formatting
+
+		metricNames := []string{
+			"Innodb_ibuf_merged_inserts",
+			"Innodb_ibuf_merged",
+			"Innodb_ibuf_merges",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful hash table metrics recording with used cells", func(t *testing.T) {
+		pp.Println("For test: Successful hash table metrics recording with used cells-------------------------------------")
+
+		testSlice := []string{
+			"Hash table size 4425293, used cells 4229064, ...",
+		}
+
+		want := map[string]int64{
+			"Innodb_hash_index_cells_total": 4425293,
+			"Innodb_hash_index_cells_used":  4229064,
+		}
+
+		metricNames := []string{
+			"Innodb_hash_index_cells_total",
+			"Innodb_hash_index_cells_used",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Successful hash table metrics recording without used cells", func(t *testing.T) {
+		pp.Println("For test: Successful hash table metrics recording without used cells-------------------------------------")
+
+		testSlice := []string{
+			"Hash table size 57374437, node heap has 72964 buffer(s)", // no used cells
+		}
+
+		want := map[string]int64{
+			"Innodb_hash_index_cells_total": 57374437,
+			"Innodb_hash_index_cells_used":  0, // Explicitly recorded as zero
+		}
+
+		metricNames := []string{
+			"Innodb_hash_index_cells_total",
+			"Innodb_hash_index_cells_used",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful hash table metrics recording with incorrect format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful hash table metrics recording with incorrect format")
+		testSlice := []string{
+			"Table size hash, used cells not listed properly", // Incorrectly formatted string
+		}
+
+		want := map[string]int64{} // No metrics should be recorded because the line does not match the expected pattern
+
+		metricNames := []string{
+			"Innodb_hash_index_cells_total",
+			"Innodb_hash_index_cells_used",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+}
+
+// //TODO thinking about testing strats for transactions. It would require some more thought.

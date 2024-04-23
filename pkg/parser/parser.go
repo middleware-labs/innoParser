@@ -352,6 +352,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			sp.Recorder.recordMetric("Innodb_ibuf_merged", Innodb_ibuf_merged, nil)
 		} else if strings.Index(line, " merged recs, ") > 0 {
 			// 19817685 inserts, 19817684 merged recs, 3552620 merges
+
 			sp.recordAGaugeLineMetric("Innodb_ibuf_merged_inserts", 0, row, lineMetricScraper)
 			sp.recordAGaugeLineMetric("Innodb_ibuf_merged", 2, row, lineMetricScraper)
 			sp.recordAGaugeLineMetric("Innodb_ibuf_merges", 5, row, lineMetricScraper)
@@ -360,6 +361,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			// Hash table size 4425293, used cells 4229064, ....
 			// Hash table size 57374437, node heap has 72964 buffer(s) <--
 			// no used cells
+
 			sp.recordAGaugeLineMetric("Innodb_hash_index_cells_total", 3, row, lineMetricScraper)
 			if strings.Index(line, "used cells") > 0 {
 				sp.recordAGaugeLineMetric("Innodb_hash_index_cells_used", 6, row, lineMetricScraper)
