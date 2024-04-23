@@ -1,8 +1,15 @@
 package parser
 
+import "fmt"
+
 type MetricRecorder struct {
 	Metrics map[string]int64
-	Errs    map[string][]error
+	/*
+		TODO: Ideally, if there are no errors for a metric,
+		its corresponding key should not exist in the map or the slice should be empty.
+		Storing slices full of nil values might be unnecessary.
+	*/
+	Errs map[string][]error
 }
 
 func newMetricRecorder() *MetricRecorder {
@@ -12,11 +19,19 @@ func newMetricRecorder() *MetricRecorder {
 	}
 }
 
-func (m *MetricRecorder) recordMetric(metricName string, metricValue int64) {
+func (m *MetricRecorder) recordMetric(metricName string, metricValue int64, scraperErr error) {
+	if scraperErr != nil {
+		m.recordError(metricName, fmt.Errorf("scrapper error: %s", scraperErr.Error()))
+		return
+	}
 	m.Metrics[metricName] = metricValue
 }
 
-func (m *MetricRecorder) recordACummalativeIntMetric(metricName string, metricIncrement int64) {
+func (m *MetricRecorder) recordACummalativeIntMetric(metricName string, metricIncrement int64, scraperErr error) {
+	if scraperErr != nil {
+		m.recordError(metricName, fmt.Errorf("scrapper error: %s", scraperErr.Error()))
+		return
+	}
 	if _, exists := m.Metrics[metricName]; !exists {
 		m.Metrics[metricName] = int64(metricIncrement)
 	} else {
@@ -24,7 +39,11 @@ func (m *MetricRecorder) recordACummalativeIntMetric(metricName string, metricIn
 	}
 }
 
-func (m *MetricRecorder) recordACummalativeFloatMetric(metricName string, metricIncrement float64) {
+func (m *MetricRecorder) recordACummalativeFloatMetric(metricName string, metricIncrement float64, scraperErr error) {
+	if scraperErr != nil {
+		m.recordError(metricName, fmt.Errorf("scrapper error: %s", scraperErr.Error()))
+		return
+	}
 	if _, exists := m.Metrics[metricName]; !exists {
 		m.Metrics[metricName] = int64(metricIncrement)
 	} else {

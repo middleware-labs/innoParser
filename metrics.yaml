@@ -1,396 +1,3 @@
-mysql.innodb.pages_written:
-  enabled: true
-  description: Rate at which pages are written by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_inserted:
-  enabled: true
-  description: Rate at which rows are being inserted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_current:
-  enabled: true
-  description: Current log sequence number.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_read:
-  enabled: true
-  description: Rate at which pages are read by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_deleted:
-  enabled: true
-  description: Rate at which rows are being deleted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_reads:
-  enabled: true
-  description: Rate at which files are read by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_last_checkpoint:
-  enabled: true
-  description: Log sequence number of the last checkpoint.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_created:
-  enabled: true
-  description: Rate at which pages are created by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_deletes:
-  enabled: true
-  description: Rate of delete operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged:
-  enabled: true
-  description: Rate at which records are merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.log_writes:
-  enabled: true
-  description: Rate of actual log writes.
-  unit: '{write}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_writes:
-  enabled: true
-  description: Rate at which files are written by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merges:
-  enabled: true
-  description: Rate of operations merging data from the insert buffer to the buffer
-    pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_flushed:
-  enabled: true
-  description: Log sequence number of the last flushed log.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_updated:
-  enabled: true
-  description: Rate at which rows are being updated in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_read:
-  enabled: true
-  description: Rate at which rows are being read in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_fsyncs:
-  enabled: true
-  description: Rate at which InnoDB performs fsync() operations on files.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_inserts:
-  enabled: true
-  description: Rate of insert operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_delete_marks:
-  enabled: true
-  description: Rate of delete marks merged from the insert buffer to the buffer pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for shared locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for exclusive locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.current_transactions:
-  enabled: true
-  description: Current number of transactions happening in InnoDB.
-  unit: '{transaction}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_data:
-  enabled: true
-  description: Number of data pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_buffer_pool_flushes:
-  enabled: true
-  description: Number of pending buffer pool flush operations.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_used:
-  enabled: true
-  description: Number of used cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.pending_log_flushes:
-  enabled: true
-  description: Number of pending flush operations for the log buffer.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_free_list:
-  enabled: true
-  description: Number of pages in the insert buffer free list.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_segment_size:
-  enabled: true
-  description: Size of the segment available for the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_dirty:
-  enabled: true
-  description: Number of dirty pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.queries_queued:
-  enabled: true
-  description: Number of queries waiting to be processed by InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_reads:
-  enabled: true
-  description: Number of pending normal asynchronous I/O read operations.
-  unit: '{read}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_writes:
-  enabled: true
-  description: Number of pending normal asynchronous I/O write operations.
-  unit: '{write}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.queries_inside:
-  enabled: true
-  description: Number of queries currently being processed inside InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_size:
-  enabled: true
-  description: Total size of the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_total:
-  enabled: true
-  description: Total number of cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_total:
-  enabled: true
-  description: Total number of pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.history_list_length:
-  enabled: true
-  description: Length of the history list, indicating the number of pages consumed
-    by transactions not yet flushed.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_free:
-  enabled: true
-  description: Number of free pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.log_writes:
-  enabled: true
-  description: Rate of actual log writes.
-  unit: '{write}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_created:
-  enabled: true
-  description: Rate at which pages are created by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_updated:
-  enabled: true
-  description: Rate at which rows are being updated in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merges:
-  enabled: true
-  description: Rate of operations merging data from the insert buffer to the buffer
-    pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_current:
-  enabled: true
-  description: Current log sequence number.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_deleted:
-  enabled: true
-  description: Rate at which rows are being deleted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
 mysql.innodb.s_lock_os_waits:
   enabled: true
   description: Rate at which OS waits for shared locks occur.
@@ -404,1277 +11,6 @@ mysql.innodb.x_lock_spin_rounds:
   enabled: true
   description: Rate at which spin rounds for exclusive locks occur.
   unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_delete_marks:
-  enabled: true
-  description: Rate of delete marks merged from the insert buffer to the buffer pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_deletes:
-  enabled: true
-  description: Rate of delete operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_flushed:
-  enabled: true
-  description: Log sequence number of the last flushed log.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_read:
-  enabled: true
-  description: Rate at which pages are read by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_read:
-  enabled: true
-  description: Rate at which rows are being read in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_reads:
-  enabled: true
-  description: Rate at which files are read by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_last_checkpoint:
-  enabled: true
-  description: Log sequence number of the last checkpoint.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_fsyncs:
-  enabled: true
-  description: Rate at which InnoDB performs fsync() operations on files.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_written:
-  enabled: true
-  description: Rate at which pages are written by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for shared locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_writes:
-  enabled: true
-  description: Rate at which files are written by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_inserts:
-  enabled: true
-  description: Rate of insert operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged:
-  enabled: true
-  description: Rate at which records are merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_inserted:
-  enabled: true
-  description: Rate at which rows are being inserted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pending_normal_aio_writes:
-  enabled: true
-  description: Number of pending normal asynchronous I/O write operations.
-  unit: '{write}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_log_flushes:
-  enabled: true
-  description: Number of pending flush operations for the log buffer.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_used:
-  enabled: true
-  description: Number of used cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_reads:
-  enabled: true
-  description: Number of pending normal asynchronous I/O read operations.
-  unit: '{read}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_size:
-  enabled: true
-  description: Total size of the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_segment_size:
-  enabled: true
-  description: Size of the segment available for the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_total:
-  enabled: true
-  description: Total number of pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_data:
-  enabled: true
-  description: Number of data pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.queries_inside:
-  enabled: true
-  description: Number of queries currently being processed inside InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.queries_queued:
-  enabled: true
-  description: Number of queries waiting to be processed by InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_free:
-  enabled: true
-  description: Number of free pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_dirty:
-  enabled: true
-  description: Number of dirty pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.history_list_length:
-  enabled: true
-  description: Length of the history list, indicating the number of pages consumed
-    by transactions not yet flushed.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.pending_buffer_pool_flushes:
-  enabled: true
-  description: Number of pending buffer pool flush operations.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_total:
-  enabled: true
-  description: Total number of cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.current_transactions:
-  enabled: true
-  description: Current number of transactions happening in InnoDB.
-  unit: '{transaction}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_free_list:
-  enabled: true
-  description: Number of pages in the insert buffer free list.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.lsn_flushed:
-  enabled: true
-  description: Log sequence number of the last flushed log.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_inserted:
-  enabled: true
-  description: Rate at which rows are being inserted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_updated:
-  enabled: true
-  description: Rate at which rows are being updated in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_written:
-  enabled: true
-  description: Rate at which pages are written by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_reads:
-  enabled: true
-  description: Rate at which files are read by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged:
-  enabled: true
-  description: Rate at which records are merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merges:
-  enabled: true
-  description: Rate of operations merging data from the insert buffer to the buffer
-    pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_deletes:
-  enabled: true
-  description: Rate of delete operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_last_checkpoint:
-  enabled: true
-  description: Log sequence number of the last checkpoint.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for shared locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_writes:
-  enabled: true
-  description: Rate at which files are written by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_read:
-  enabled: true
-  description: Rate at which rows are being read in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_deleted:
-  enabled: true
-  description: Rate at which rows are being deleted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_delete_marks:
-  enabled: true
-  description: Rate of delete marks merged from the insert buffer to the buffer pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for exclusive locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_fsyncs:
-  enabled: true
-  description: Rate at which InnoDB performs fsync() operations on files.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_created:
-  enabled: true
-  description: Rate at which pages are created by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.log_writes:
-  enabled: true
-  description: Rate of actual log writes.
-  unit: '{write}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_read:
-  enabled: true
-  description: Rate at which pages are read by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_inserts:
-  enabled: true
-  description: Rate of insert operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_current:
-  enabled: true
-  description: Current log sequence number.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_segment_size:
-  enabled: true
-  description: Size of the segment available for the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.queries_inside:
-  enabled: true
-  description: Number of queries currently being processed inside InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_total:
-  enabled: true
-  description: Total number of pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.history_list_length:
-  enabled: true
-  description: Length of the history list, indicating the number of pages consumed
-    by transactions not yet flushed.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_free_list:
-  enabled: true
-  description: Number of pages in the insert buffer free list.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_writes:
-  enabled: true
-  description: Number of pending normal asynchronous I/O write operations.
-  unit: '{write}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_data:
-  enabled: true
-  description: Number of data pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_dirty:
-  enabled: true
-  description: Number of dirty pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_total:
-  enabled: true
-  description: Total number of cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_used:
-  enabled: true
-  description: Number of used cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.queries_queued:
-  enabled: true
-  description: Number of queries waiting to be processed by InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.current_transactions:
-  enabled: true
-  description: Current number of transactions happening in InnoDB.
-  unit: '{transaction}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_reads:
-  enabled: true
-  description: Number of pending normal asynchronous I/O read operations.
-  unit: '{read}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_log_flushes:
-  enabled: true
-  description: Number of pending flush operations for the log buffer.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_buffer_pool_flushes:
-  enabled: true
-  description: Number of pending buffer pool flush operations.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_free:
-  enabled: true
-  description: Number of free pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_size:
-  enabled: true
-  description: Total size of the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.os_file_writes:
-  enabled: true
-  description: Rate at which files are written by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_fsyncs:
-  enabled: true
-  description: Rate at which InnoDB performs fsync() operations on files.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_flushed:
-  enabled: true
-  description: Log sequence number of the last flushed log.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_created:
-  enabled: true
-  description: Rate at which pages are created by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_written:
-  enabled: true
-  description: Rate at which pages are written by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_delete_marks:
-  enabled: true
-  description: Rate of delete marks merged from the insert buffer to the buffer pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_current:
-  enabled: true
-  description: Current log sequence number.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.log_writes:
-  enabled: true
-  description: Rate of actual log writes.
-  unit: '{write}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for shared locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_updated:
-  enabled: true
-  description: Rate at which rows are being updated in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merges:
-  enabled: true
-  description: Rate of operations merging data from the insert buffer to the buffer
-    pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_deletes:
-  enabled: true
-  description: Rate of delete operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_deleted:
-  enabled: true
-  description: Rate at which rows are being deleted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for exclusive locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_inserts:
-  enabled: true
-  description: Rate of insert operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_last_checkpoint:
-  enabled: true
-  description: Log sequence number of the last checkpoint.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged:
-  enabled: true
-  description: Rate at which records are merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_inserted:
-  enabled: true
-  description: Rate at which rows are being inserted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_read:
-  enabled: true
-  description: Rate at which rows are being read in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_reads:
-  enabled: true
-  description: Rate at which files are read by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_read:
-  enabled: true
-  description: Rate at which pages are read by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.hash_index_cells_used:
-  enabled: true
-  description: Number of used cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_writes:
-  enabled: true
-  description: Number of pending normal asynchronous I/O write operations.
-  unit: '{write}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_buffer_pool_flushes:
-  enabled: true
-  description: Number of pending buffer pool flush operations.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_dirty:
-  enabled: true
-  description: Number of dirty pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.queries_inside:
-  enabled: true
-  description: Number of queries currently being processed inside InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.queries_queued:
-  enabled: true
-  description: Number of queries waiting to be processed by InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.current_transactions:
-  enabled: true
-  description: Current number of transactions happening in InnoDB.
-  unit: '{transaction}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_total:
-  enabled: true
-  description: Total number of cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_free:
-  enabled: true
-  description: Number of free pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_free_list:
-  enabled: true
-  description: Number of pages in the insert buffer free list.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_segment_size:
-  enabled: true
-  description: Size of the segment available for the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_data:
-  enabled: true
-  description: Number of data pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_size:
-  enabled: true
-  description: Total size of the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.history_list_length:
-  enabled: true
-  description: Length of the history list, indicating the number of pages consumed
-    by transactions not yet flushed.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.pending_log_flushes:
-  enabled: true
-  description: Number of pending flush operations for the log buffer.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_total:
-  enabled: true
-  description: Total number of pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_reads:
-  enabled: true
-  description: Number of pending normal asynchronous I/O read operations.
-  unit: '{read}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.os_file_fsyncs:
-  enabled: true
-  description: Rate at which InnoDB performs fsync() operations on files.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.log_writes:
-  enabled: true
-  description: Rate of actual log writes.
-  unit: '{write}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_writes:
-  enabled: true
-  description: Rate at which files are written by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_written:
-  enabled: true
-  description: Rate at which pages are written by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_deleted:
-  enabled: true
-  description: Rate at which rows are being deleted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_reads:
-  enabled: true
-  description: Rate at which files are read by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_inserted:
-  enabled: true
-  description: Rate at which rows are being inserted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_inserts:
-  enabled: true
-  description: Rate of insert operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_delete_marks:
-  enabled: true
-  description: Rate of delete marks merged from the insert buffer to the buffer pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged:
-  enabled: true
-  description: Rate at which records are merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_flushed:
-  enabled: true
-  description: Log sequence number of the last flushed log.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for exclusive locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merges:
-  enabled: true
-  description: Rate of operations merging data from the insert buffer to the buffer
-    pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_last_checkpoint:
-  enabled: true
-  description: Log sequence number of the last checkpoint.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_read:
-  enabled: true
-  description: Rate at which pages are read by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_deletes:
-  enabled: true
-  description: Rate of delete operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_current:
-  enabled: true
-  description: Current log sequence number.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_read:
-  enabled: true
-  description: Rate at which rows are being read in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for shared locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_updated:
-  enabled: true
-  description: Rate at which rows are being updated in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_created:
-  enabled: true
-  description: Rate at which pages are created by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_size:
-  enabled: true
-  description: Total size of the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_used:
-  enabled: true
-  description: Number of used cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.current_transactions:
-  enabled: true
-  description: Current number of transactions happening in InnoDB.
-  unit: '{transaction}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_writes:
-  enabled: true
-  description: Number of pending normal asynchronous I/O write operations.
-  unit: '{write}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_free_list:
-  enabled: true
-  description: Number of pages in the insert buffer free list.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_segment_size:
-  enabled: true
-  description: Size of the segment available for the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.queries_queued:
-  enabled: true
-  description: Number of queries waiting to be processed by InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_total:
-  enabled: true
-  description: Total number of cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_total:
-  enabled: true
-  description: Total number of pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_reads:
-  enabled: true
-  description: Number of pending normal asynchronous I/O read operations.
-  unit: '{read}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_free:
-  enabled: true
-  description: Number of free pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_dirty:
-  enabled: true
-  description: Number of dirty pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.history_list_length:
-  enabled: true
-  description: Length of the history list, indicating the number of pages consumed
-    by transactions not yet flushed.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_data:
-  enabled: true
-  description: Number of data pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.queries_inside:
-  enabled: true
-  description: Number of queries currently being processed inside InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_log_flushes:
-  enabled: true
-  description: Number of pending flush operations for the log buffer.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_buffer_pool_flushes:
-  enabled: true
-  description: Number of pending buffer pool flush operations.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.pages_created:
-  enabled: true
-  description: Rate at which pages are created by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_deleted:
-  enabled: true
-  description: Rate at which rows are being deleted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for shared locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merges:
-  enabled: true
-  description: Rate of operations merging data from the insert buffer to the buffer
-    pool.
-  unit: '{operation}/s'
   sum:
     valuetype: int
     inputtype: string
@@ -1698,141 +34,6 @@ mysql.innodb.ibuf_merged_deletes:
     inputtype: string
     montonic: false
     aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_waits:
-  enabled: true
-  description: Rate at which spin waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_writes:
-  enabled: true
-  description: Rate at which files are written by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_fsyncs:
-  enabled: true
-  description: Rate at which InnoDB performs fsync() operations on files.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_current:
-  enabled: true
-  description: Current log sequence number.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_read:
-  enabled: true
-  description: Rate at which pages are read by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_delete_marks:
-  enabled: true
-  description: Rate of delete marks merged from the insert buffer to the buffer pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.log_writes:
-  enabled: true
-  description: Rate of actual log writes.
-  unit: '{write}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged:
-  enabled: true
-  description: Rate at which records are merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_written:
-  enabled: true
-  description: Rate at which pages are written by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for exclusive locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_last_checkpoint:
-  enabled: true
-  description: Log sequence number of the last checkpoint.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_inserted:
-  enabled: true
-  description: Rate at which rows are being inserted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_reads:
-  enabled: true
-  description: Rate at which files are read by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.lsn_flushed:
-  enabled: true
-  description: Log sequence number of the last flushed log.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
 mysql.innodb.rows_updated:
   enabled: true
   description: Rate at which rows are being updated in InnoDB.
@@ -1851,173 +52,6 @@ mysql.innodb.rows_read:
     inputtype: string
     montonic: false
     aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for shared locks occur.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_size:
-  enabled: true
-  description: Total size of the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_data:
-  enabled: true
-  description: Number of data pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.current_transactions:
-  enabled: true
-  description: Current number of transactions happening in InnoDB.
-  unit: '{transaction}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_reads:
-  enabled: true
-  description: Number of pending normal asynchronous I/O read operations.
-  unit: '{read}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_writes:
-  enabled: true
-  description: Number of pending normal asynchronous I/O write operations.
-  unit: '{write}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_free_list:
-  enabled: true
-  description: Number of pages in the insert buffer free list.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.queries_queued:
-  enabled: true
-  description: Number of queries waiting to be processed by InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_total:
-  enabled: true
-  description: Total number of cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_used:
-  enabled: true
-  description: Number of used cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.queries_inside:
-  enabled: true
-  description: Number of queries currently being processed inside InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.history_list_length:
-  enabled: true
-  description: Length of the history list, indicating the number of pages consumed
-    by transactions not yet flushed.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_segment_size:
-  enabled: true
-  description: Size of the segment available for the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_dirty:
-  enabled: true
-  description: Number of dirty pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_buffer_pool_flushes:
-  enabled: true
-  description: Number of pending buffer pool flush operations.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_total:
-  enabled: true
-  description: Total number of pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_free:
-  enabled: true
-  description: Number of free pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_log_flushes:
-  enabled: true
-  description: Number of pending flush operations for the log buffer.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.os_file_writes:
-  enabled: true
-  description: Rate at which files are written by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.os_file_fsyncs:
-  enabled: true
-  description: Rate at which InnoDB performs fsync() operations on files.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merges:
-  enabled: true
-  description: Rate of operations merging data from the insert buffer to the buffer
-    pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged:
-  enabled: true
-  description: Rate at which records are merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.pages_read:
-  enabled: true
-  description: Rate at which pages are read by InnoDB.
-  unit: '{page}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
 mysql.innodb.x_lock_spin_waits:
   enabled: true
   description: Rate at which spin waits for exclusive locks occur.
@@ -2027,9 +61,18 @@ mysql.innodb.x_lock_spin_waits:
     inputtype: string
     montonic: false
     aggregationtemporality: cummulative
-mysql.innodb.x_lock_spin_rounds:
+mysql.innodb.x_lock_os_waits:
   enabled: true
-  description: Rate at which spin rounds for exclusive locks occur.
+  description: Rate at which OS waits for exclusive locks occur.
+  unit: '{wait}/s'
+  sum:
+    valuetype: int
+    inputtype: string
+    montonic: false
+    aggregationtemporality: cummulative
+mysql.innodb.lsn_current:
+  enabled: true
+  description: Current log sequence number.
   unit: "1"
   sum:
     valuetype: int
@@ -2045,10 +88,10 @@ mysql.innodb.log_writes:
     inputtype: string
     montonic: false
     aggregationtemporality: cummulative
-mysql.innodb.pages_created:
+mysql.innodb.rows_deleted:
   enabled: true
-  description: Rate at which pages are created by InnoDB.
-  unit: '{page}/s'
+  description: Rate at which rows are being deleted in InnoDB.
+  unit: '{row}/s'
   sum:
     valuetype: int
     inputtype: string
@@ -2063,36 +106,9 @@ mysql.innodb.s_lock_spin_waits:
     inputtype: string
     montonic: false
     aggregationtemporality: cummulative
-mysql.innodb.os_file_reads:
-  enabled: true
-  description: Rate at which files are read by InnoDB.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
 mysql.innodb.ibuf_merged_delete_marks:
   enabled: true
   description: Rate of delete marks merged from the insert buffer to the buffer pool.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.rows_deleted:
-  enabled: true
-  description: Rate at which rows are being deleted in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_inserts:
-  enabled: true
-  description: Rate of insert operations merged from the insert buffer.
   unit: '{operation}/s'
   sum:
     valuetype: int
@@ -2117,19 +133,11 @@ mysql.innodb.rows_inserted:
     inputtype: string
     montonic: false
     aggregationtemporality: cummulative
-mysql.innodb.rows_updated:
+mysql.innodb.ibuf_merges:
   enabled: true
-  description: Rate at which rows are being updated in InnoDB.
-  unit: '{row}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.s_lock_spin_rounds:
-  enabled: true
-  description: Rate at which spin rounds for shared locks occur.
-  unit: "1"
+  description: Rate of operations merging data from the insert buffer to the buffer
+    pool.
+  unit: '{operation}/s'
   sum:
     valuetype: int
     inputtype: string
@@ -2144,19 +152,64 @@ mysql.innodb.lsn_flushed:
     inputtype: string
     montonic: false
     aggregationtemporality: cummulative
-mysql.innodb.rows_read:
+mysql.innodb.os_file_fsyncs:
   enabled: true
-  description: Rate at which rows are being read in InnoDB.
-  unit: '{row}/s'
+  description: Rate at which InnoDB performs fsync() operations on files.
+  unit: '{operation}/s'
   sum:
     valuetype: int
     inputtype: string
     montonic: false
     aggregationtemporality: cummulative
-mysql.innodb.s_lock_os_waits:
+mysql.innodb.pages_read:
   enabled: true
-  description: Rate at which OS waits for shared locks occur.
+  description: Rate at which pages are read by InnoDB.
+  unit: '{page}/s'
+  sum:
+    valuetype: int
+    inputtype: string
+    montonic: false
+    aggregationtemporality: cummulative
+mysql.innodb.s_lock_spin_rounds:
+  enabled: true
+  description: Rate at which spin rounds for shared locks occur.
   unit: "1"
+  sum:
+    valuetype: int
+    inputtype: string
+    montonic: false
+    aggregationtemporality: cummulative
+mysql.innodb.os_file_reads:
+  enabled: true
+  description: Rate at which files are read by InnoDB.
+  unit: '{operation}/s'
+  sum:
+    valuetype: int
+    inputtype: string
+    montonic: false
+    aggregationtemporality: cummulative
+mysql.innodb.os_file_writes:
+  enabled: true
+  description: Rate at which files are written by InnoDB.
+  unit: '{operation}/s'
+  sum:
+    valuetype: int
+    inputtype: string
+    montonic: false
+    aggregationtemporality: cummulative
+mysql.innodb.ibuf_merged:
+  enabled: true
+  description: Rate at which records are merged from the insert buffer.
+  unit: '{operation}/s'
+  sum:
+    valuetype: int
+    inputtype: string
+    montonic: false
+    aggregationtemporality: cummulative
+mysql.innodb.pages_created:
+  enabled: true
+  description: Rate at which pages are created by InnoDB.
+  unit: '{page}/s'
   sum:
     valuetype: int
     inputtype: string
@@ -2171,104 +224,10 @@ mysql.innodb.pages_written:
     inputtype: string
     montonic: false
     aggregationtemporality: cummulative
-mysql.innodb.lsn_current:
-  enabled: true
-  description: Current log sequence number.
-  unit: "1"
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.x_lock_os_waits:
-  enabled: true
-  description: Rate at which OS waits for exclusive locks occur.
-  unit: '{wait}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
-mysql.innodb.ibuf_merged_deletes:
-  enabled: true
-  description: Rate of delete operations merged from the insert buffer.
-  unit: '{operation}/s'
-  sum:
-    valuetype: int
-    inputtype: string
-    montonic: false
-    aggregationtemporality: cummulative
 mysql.innodb.hash_index_cells_used:
   enabled: true
   description: Number of used cells in the adaptive hash index.
   unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_data:
-  enabled: true
-  description: Number of data pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_normal_aio_reads:
-  enabled: true
-  description: Number of pending normal asynchronous I/O read operations.
-  unit: '{read}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.pending_log_flushes:
-  enabled: true
-  description: Number of pending flush operations for the log buffer.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.queries_inside:
-  enabled: true
-  description: Number of queries currently being processed inside InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.queries_queued:
-  enabled: true
-  description: Number of queries waiting to be processed by InnoDB.
-  unit: '{query}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.ibuf_size:
-  enabled: true
-  description: Total size of the insert buffer.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.hash_index_cells_total:
-  enabled: true
-  description: Total number of cells in the adaptive hash index.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.history_list_length:
-  enabled: true
-  description: Length of the history list, indicating the number of pages consumed
-    by transactions not yet flushed.
-  unit: "1"
-  gauge:
-    valuetype: int
-mysql.innodb.pending_buffer_pool_flushes:
-  enabled: true
-  description: Number of pending buffer pool flush operations.
-  unit: '{flush}'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_total:
-  enabled: true
-  description: Total number of pages in the InnoDB buffer pool.
-  unit: '{page}/s'
-  gauge:
-    valuetype: int
-mysql.innodb.buffer_pool_pages_free:
-  enabled: true
-  description: Number of free pages in the InnoDB buffer pool.
-  unit: '{page}/s'
   gauge:
     valuetype: int
 mysql.innodb.buffer_pool_pages_dirty:
@@ -2277,10 +236,28 @@ mysql.innodb.buffer_pool_pages_dirty:
   unit: '{page}/s'
   gauge:
     valuetype: int
-mysql.innodb.ibuf_segment_size:
+mysql.innodb.queries_inside:
   enabled: true
-  description: Size of the segment available for the insert buffer.
+  description: Number of queries currently being processed inside InnoDB.
+  unit: '{query}/s'
+  gauge:
+    valuetype: int
+mysql.innodb.pending_buffer_pool_flushes:
+  enabled: true
+  description: Number of pending buffer pool flush operations.
+  unit: '{flush}'
+  gauge:
+    valuetype: int
+mysql.innodb.ibuf_free_list:
+  enabled: true
+  description: Number of pages in the insert buffer free list.
   unit: "1"
+  gauge:
+    valuetype: int
+mysql.innodb.queries_queued:
+  enabled: true
+  description: Number of queries waiting to be processed by InnoDB.
+  unit: '{query}/s'
   gauge:
     valuetype: int
 mysql.innodb.current_transactions:
@@ -2295,9 +272,58 @@ mysql.innodb.pending_normal_aio_writes:
   unit: '{write}/s'
   gauge:
     valuetype: int
-mysql.innodb.ibuf_free_list:
+mysql.innodb.buffer_pool_pages_data:
   enabled: true
-  description: Number of pages in the insert buffer free list.
+  description: Number of data pages in the InnoDB buffer pool.
+  unit: '{page}/s'
+  gauge:
+    valuetype: int
+mysql.innodb.pending_normal_aio_reads:
+  enabled: true
+  description: Number of pending normal asynchronous I/O read operations.
+  unit: '{read}/s'
+  gauge:
+    valuetype: int
+mysql.innodb.buffer_pool_pages_free:
+  enabled: true
+  description: Number of free pages in the InnoDB buffer pool.
+  unit: '{page}/s'
+  gauge:
+    valuetype: int
+mysql.innodb.history_list_length:
+  enabled: true
+  description: Length of the history list, indicating the number of pages consumed
+    by transactions not yet flushed.
   unit: "1"
+  gauge:
+    valuetype: int
+mysql.innodb.ibuf_size:
+  enabled: true
+  description: Total size of the insert buffer.
+  unit: "1"
+  gauge:
+    valuetype: int
+mysql.innodb.pending_log_flushes:
+  enabled: true
+  description: Number of pending flush operations for the log buffer.
+  unit: '{flush}'
+  gauge:
+    valuetype: int
+mysql.innodb.ibuf_segment_size:
+  enabled: true
+  description: Size of the segment available for the insert buffer.
+  unit: "1"
+  gauge:
+    valuetype: int
+mysql.innodb.hash_index_cells_total:
+  enabled: true
+  description: Total number of cells in the adaptive hash index.
+  unit: "1"
+  gauge:
+    valuetype: int
+mysql.innodb.buffer_pool_pages_total:
+  enabled: true
+  description: Total number of pages in the InnoDB buffer pool.
+  unit: '{page}/s'
   gauge:
     valuetype: int

@@ -21,11 +21,11 @@ func main() {
 	}
 
 	innodbparser.SetInnodbStatus()
-
+	pp.Print(innodbparser.InnodbStatus)
 	metrics, errs := innodbparser.ParseStatus()
-
+	_ = metrics
 	// fmt.Println(metrics)
-	pp.Print(metrics)
+	// pp.Print(metrics)
 	// pp.Print(errs)
 	total_errs := 0
 	for key, val := range errs {

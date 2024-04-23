@@ -7,7 +7,7 @@ import (
 )
 
 type MockMySQLClient struct {
-	innodbStatusFile string
+	InnodbStatusFile string
 }
 
 func (c *MockMySQLClient) Connect() error {
@@ -19,17 +19,17 @@ func (c *MockMySQLClient) getVersion() (string, error) {
 }
 
 func (c *MockMySQLClient) GetInnodbStatus() (string, error) {
-	innodbStatus, err := readFileToString(c.innodbStatusFile)
+	InnodbStatus, err := readFileToString(c.InnodbStatusFile)
 	if err != nil {
 		return "", err
 	}
 	fmt.Println("Scrapping mock file----------------------------------------------------")
-	return innodbStatus, nil
+	return InnodbStatus, nil
 }
 
 func NewMockMySQLClient(fname string) Client {
 	return &MockMySQLClient{
-		innodbStatusFile: fname,
+		InnodbStatusFile: fname,
 	}
 }
 
