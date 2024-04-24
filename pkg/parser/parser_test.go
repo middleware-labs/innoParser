@@ -1746,5 +1746,854 @@ func TestBufferPoolAndMemory(t *testing.T) {
 		assert.Nil(t, err, "Should be able to create a Test Parser")
 		tp.TestMetricParse(t, testSlice, want, metricNames, false)
 	})
+	t.Run("Successful total and additional pool memory allocation recording", func(t *testing.T) {
+		pp.Println("For test: Successful total and additional pool memory allocation recording-------------------------------------")
+
+		testSlice := []string{
+			"Total memory allocated 29642194944; in additional pool allocated 0\n",
+			"Total memory allocated 50000000000; in additional pool allocated 1500000\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_mem_total":           50000000000,
+			"Innodb_mem_additional_pool": 1500000,
+		}
+
+		metricNames := []string{
+			"Innodb_mem_total",
+			"Innodb_mem_additional_pool",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful memory allocation recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful memory allocation recording with incomplete data")
+		testSlice := []string{
+			"Total memory allocated 29642194944; in additional pool allocated\n", // Missing value after allocated
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_total",
+			"Innodb_mem_additional_pool",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful memory allocation recording with non-numeric values", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful memory allocation recording with non-numeric values")
+		testSlice := []string{
+			"Total memory allocated abc; in additional pool allocated xyz\n", // Non-numeric values
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_total",
+			"Innodb_mem_additional_pool",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Successful adaptive hash index memory recording", func(t *testing.T) {
+		pp.Println("For test: Successful adaptive hash index memory recording-------------------------------------")
+
+		testSlice := []string{
+			"Adaptive hash index 1538240664     (186998824 + 1351241840)\n",
+			"Adaptive hash index 2048000000     (50000000 + 1998000000)\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_mem_adaptive_hash": 2048000000, // We use the higher value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_mem_adaptive_hash",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful adaptive hash index memory recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful adaptive hash index memory recording with non-numeric value")
+		testSlice := []string{
+			"Adaptive hash index abcdef     (ghijklm + nopqrst)\n", // Non-numeric total value and breakdown
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_adaptive_hash",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful adaptive hash index memory recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful adaptive hash index memory recording with incomplete data")
+		testSlice := []string{
+			"Adaptive hash index \n", // Missing values entirely
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_adaptive_hash",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful page hash memory recording", func(t *testing.T) {
+		pp.Println("For test: Successful page hash memory recording-------------------------------------")
+
+		testSlice := []string{
+			"Page hash           11688584\n",
+			"Page hash           22000000\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_mem_page_hash": 22000000, // We use the higher value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_mem_page_hash",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful page hash memory recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful page hash memory recording with non-numeric value")
+		testSlice := []string{
+			"Page hash           abcdef\n", // Non-numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_page_hash",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful page hash memory recording with missing value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful page hash memory recording with missing value")
+		testSlice := []string{
+			"Page hash           \n", // Missing numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_page_hash",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful dictionary cache memory recording", func(t *testing.T) {
+		pp.Println("For test: Successful dictionary cache memory recording-------------------------------------")
+
+		testSlice := []string{
+			"Dictionary cache    145525560      (140250984 + 5274576)\n",
+			"Dictionary cache    200000000      (195000000 + 5000000)\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_mem_dictionary": 200000000, // We use the higher value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_mem_dictionary",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful dictionary cache memory recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful dictionary cache memory recording with non-numeric value")
+		testSlice := []string{
+			"Dictionary cache    abcdefgh      (ijklmnop + qrstuvwx)\n", // Non-numeric value and breakdown
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_dictionary",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful dictionary cache memory recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful dictionary cache memory recording with incomplete data")
+		testSlice := []string{
+			"Dictionary cache    \n", // Missing numeric value entirely
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_dictionary",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful file system memory recording", func(t *testing.T) {
+		pp.Println("For test: Successful file system memory recording-------------------------------------")
+
+		testSlice := []string{
+			"File system         313848         (82672 + 231176)\n",
+			"File system         500000         (100000 + 400000)\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_mem_file_system": 500000, // We use the higher value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_mem_file_system",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful file system memory recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful file system memory recording with non-numeric value")
+		testSlice := []string{
+			"File system         abcdef         (ghijkl + mnopqr)\n", // Non-numeric total value and components
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_file_system",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful file system memory recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful file system memory recording with incomplete data")
+		testSlice := []string{
+			"File system         \n", // Missing numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_file_system",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful lock system memory recording", func(t *testing.T) {
+		pp.Println("For test: Successful lock system memory recording-------------------------------------")
+
+		testSlice := []string{
+			"Lock system         29232616       (29219368 + 13248)\n",
+			"Lock system         40000000       (39986752 + 13248)\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_mem_lock_system": 40000000, // We use the higher value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_mem_lock_system",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful lock system memory recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful lock system memory recording with non-numeric value")
+		testSlice := []string{
+			"Lock system         abcdefgh       (ijklmnop + qrstuv)\n", // Non-numeric total value and breakdown
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_lock_system",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful lock system memory recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful lock system memory recording with incomplete data")
+		testSlice := []string{
+			"Lock system         \n", // Missing numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_lock_system",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful recovery system memory recording", func(t *testing.T) {
+		pp.Println("For test: Successful recovery system memory recording-------------------------------------")
+
+		testSlice := []string{
+			"Recovery system     0      (0 + 0)\n",
+			"Recovery system     50000  (25000 + 25000)\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_mem_recovery_system": 50000, // We use the higher value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_mem_recovery_system",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful recovery system memory recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful recovery system memory recording with non-numeric value")
+		testSlice := []string{
+			"Recovery system     abcdef  (ghijkl + mnopqr)\n", // Non-numeric total value and breakdown
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_recovery_system",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful recovery system memory recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful recovery system memory recording with incomplete data")
+		testSlice := []string{
+			"Recovery system     \n", // Missing numeric value entirely
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_recovery_system",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Successful threads memory recording", func(t *testing.T) {
+		pp.Println("For test: Successful threads memory recording-------------------------------------")
+
+		testSlice := []string{
+			"Threads             409336         (406936 + 2400)\n",
+			"Threads             500000         (497600 + 2400)\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_mem_thread_hash": 500000, // We use the higher value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_mem_thread_hash",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful threads memory recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful threads memory recording with non-numeric value")
+		testSlice := []string{
+			"Threads             abcdef         (uvwxyz + qrst)\n", // Non-numeric total value and breakdown
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_thread_hash",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful threads memory recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful threads memory recording with incomplete data")
+		testSlice := []string{
+			"Threads             \n", // Missing numeric value entirely
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_mem_thread_hash",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Successful buffer pool size recording", func(t *testing.T) {
+		pp.Println("For test: Successful buffer pool size recording-------------------------------------")
+
+		// Setup test environment assuming bufferID is -1
+		// bufferID := -1
+		testSlice := []string{
+			"Buffer pool size        1769471\n", // Expected simple pool size
+			"Buffer pool size        2000000\n", // Another pool size
+		}
+
+		want := map[string]int64{
+			"Innodb_buffer_pool_pages_total": 2000000, // We use the highest value as per test setup
+		}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_total",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Buffer pool size recording with no size", func(t *testing.T) {
+		pp.Println("For test: Buffer pool size recording ignored due to bufferID condition")
+		// Setup test environment assuming bufferID is not -1
+		testSlice := []string{
+			"Buffer pool size        \n",
+		}
+
+		want := map[string]int64{} // No metrics should be recorded
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_total",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expected to pass as true because recording should not happen
+	})
+
+	t.Run("Unsuccessful buffer pool size recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful buffer pool size recording with non-numeric value")
+		testSlice := []string{
+			"Buffer pool size        abcde\n", // Non-numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_total",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Successful free buffers recording", func(t *testing.T) {
+		pp.Println("For test: Successful free buffers recording-------------------------------------")
+
+		testSlice := []string{
+			"Free buffers            0\n",
+			"Free buffers            3200\n", // Testing with a different, valid number
+		}
+
+		want := map[string]int64{
+			"Innodb_buffer_pool_pages_free": 3200, // We use the highest value as per test setup
+		}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_free",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful free buffers recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful free buffers recording with non-numeric value")
+		testSlice := []string{
+			"Free buffers            abcde\n", // Non-numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_free",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful free buffers recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful free buffers recording with incomplete data")
+		testSlice := []string{
+			"Free buffers            \n", // Missing numeric value entirely
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_free",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Successful database pages recording", func(t *testing.T) {
+		pp.Println("For test: Successful database pages recording-------------------------------------")
+
+		testSlice := []string{
+			"Database pages          1696503\n",
+			"Database pages          2000000\n", // Testing with another valid number
+		}
+
+		want := map[string]int64{
+			"Innodb_buffer_pool_pages_data": 2000000, // We use the highest value as per test setup
+		}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_data",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful database pages recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful database pages recording with non-numeric value")
+		testSlice := []string{
+			"Database pages          abcdef\n", // Non-numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_data",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful database pages recording with missing value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful database pages recording with missing value")
+		testSlice := []string{
+			"Database pages          \n", // Missing numeric value entirely
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_data",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful modified db pages recording", func(t *testing.T) {
+		pp.Println("For test: Successful modified db pages recording-------------------------------------")
+
+		testSlice := []string{
+			"Modified db pages       160602\n",
+			"Modified db pages       180000\n", // Testing with a different, valid number
+		}
+
+		want := map[string]int64{
+			"Innodb_buffer_pool_pages_dirty": 180000, // We use the higher value as per test setup
+		}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_dirty",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful modified db pages recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful modified db pages recording with non-numeric value")
+		testSlice := []string{
+			"Modified db pages       abcdef\n", // Non-numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_dirty",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful modified db pages recording with missing value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful modified db pages recording with missing value")
+		testSlice := []string{
+			"Modified db pages       \n", // Missing numeric value entirely
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_buffer_pool_pages_dirty",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful pages metrics recording", func(t *testing.T) {
+		pp.Println("For test: Successful pages metrics recording-------------------------------------")
+
+		testSlice := []string{
+			"Pages read 15240822, created 1770238, written 21705836\n",
+			"Pages read 16000000, created 1800000, written 22000000\n", // Testing with another set of valid numbers
+		}
+
+		want := map[string]int64{
+			"Innodb_pages_read":    16000000,
+			"Innodb_pages_created": 1800000,
+			"Innodb_pages_written": 22000000,
+		}
+
+		metricNames := []string{
+			"Innodb_pages_read",
+			"Innodb_pages_created",
+			"Innodb_pages_written",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful pages metrics recording with non-numeric values", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful pages metrics recording with non-numeric values")
+		testSlice := []string{
+			"Pages read abc, created xyz, written def\n", // Non-numeric values
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_pages_read",
+			"Innodb_pages_created",
+			"Innodb_pages_written",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful pages metrics recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful pages metrics recording with incomplete data")
+		testSlice := []string{
+			"Pages read 15240822, created , written \n", // Missing numbers for created and written
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_pages_read",
+			"Innodb_pages_created",
+			"Innodb_pages_written",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+}
+
+func TestRowIO(t *testing.T) {
+	t.Run("Successful row operations metrics recording", func(t *testing.T) {
+		pp.Println("For test: Successful row operations metrics recording-------------------------------------")
+
+		testSlice := []string{
+			"Number of rows inserted 50678311, updated 66425915, deleted 20605903, read 454561562\n",
+			"Number of rows inserted 60000000, updated 70000000, deleted 20000000, read 500000000\n", // Testing with another set of valid numbers
+		}
+
+		want := map[string]int64{
+			"Innodb_rows_inserted": 60000000,
+			"Innodb_rows_updated":  70000000,
+			"Innodb_rows_deleted":  20000000,
+			"Innodb_rows_read":     500000000,
+		}
+
+		metricNames := []string{
+			"Innodb_rows_inserted",
+			"Innodb_rows_updated",
+			"Innodb_rows_deleted",
+			"Innodb_rows_read",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful row operations metrics recording with non-numeric values", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful row operations metrics recording with non-numeric values")
+		testSlice := []string{
+			"Number of rows inserted abc, updated xyz, deleted def, read ghi\n", // Non-numeric values
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_rows_inserted",
+			"Innodb_rows_updated",
+			"Innodb_rows_deleted",
+			"Innodb_rows_read",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful row operations metrics recording with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful row operations metrics recording with incomplete data")
+		testSlice := []string{
+			"Number of rows inserted 50678311, updated , deleted , read \n", // Missing numbers for updated, deleted, and read
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_rows_inserted",
+			"Innodb_rows_updated",
+			"Innodb_rows_deleted",
+			"Innodb_rows_read",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful InnoDB queries metrics recording", func(t *testing.T) {
+		pp.Println("For test: Successful InnoDB queries metrics recording-------------------------------------")
+
+		testSlice := []string{
+			"10 queries inside InnoDB, 5 queries queued\n",
+			"15 queries inside InnoDB, 8 queries queued\n", // Testing with another set of valid numbers
+		}
+
+		want := map[string]int64{
+			"Innodb_queries_inside": 15,
+			"Innodb_queries_queued": 8,
+		}
+
+		metricNames := []string{
+			"Innodb_queries_inside",
+			"Innodb_queries_queued",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful InnoDB queries metrics recording with non-numeric values", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful InnoDB queries metrics recording with non-numeric values")
+		testSlice := []string{
+			"abc queries inside InnoDB, xyz queries queued\n", // Non-numeric values
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_queries_inside",
+			"Innodb_queries_queued",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful InnoDB queries metrics recording with missing data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful InnoDB queries metrics recording with missing data")
+		testSlice := []string{
+			" queries inside InnoDB,  queries queued\n", // Missing numeric values entirely
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_queries_inside",
+			"Innodb_queries_queued",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
 
 }
