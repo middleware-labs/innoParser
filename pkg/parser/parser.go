@@ -325,6 +325,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 				// Pending flushes (fsync): 0
 				sp.recordAGaugeLineMetric("Innodb_pending_buffer_pool_flushes", 3, row, lineMetricScraper)
 			} else {
+				// Pending flushes (fsync) log: 0; buffer pool: 0
 				sp.recordAGaugeLineMetric("Innodb_pending_log_flushes", 4, row, lineMetricScraper)
 				sp.recordAGaugeLineMetric("Innodb_pending_buffer_pool_flushes", 7, row, lineMetricScraper)
 			}
@@ -475,7 +476,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 
 func areValuesNumeric(array []string) bool {
 	for _, v := range array {
-		if _, err := strconv.ParseFloat(v, 64); err != nil {
+		if val, err := strconv.ParseFloat(v, 64); err != nil || val < 0 {
 			return false
 		}
 	}

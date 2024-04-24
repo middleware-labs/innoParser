@@ -1117,3 +1117,355 @@ func TestTransactions(t *testing.T) {
 	})
 
 }
+
+func TestFileIO(t *testing.T) {
+	t.Run("Successful parse for OS file reads", func(t *testing.T) {
+		pp.Println("For test: Successful parse for OS file reads ------------------------------------")
+		testSlice := []string{
+			"8782182 OS file reads, 15635445 OS file writes, 947800 OS fsyncs",
+		}
+
+		want := map[string]int64{
+			"Innodb_os_file_reads":  8782182,
+			"Innodb_os_file_writes": 15635445,
+			"Innodb_os_file_fsyncs": 947800,
+		}
+
+		metricNames := []string{
+			"Innodb_os_file_reads",
+			"Innodb_os_file_writes",
+			"Innodb_os_file_fsyncs",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test PArser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+	t.Run("Unsuccessful parse for OS file reads with incorrect format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse for OS file reads with incorrect format ------------------------------------")
+		testSlice := []string{
+			"OS file reads many, 15635445 OS file writes, 947800 OS fsyncs", // Non-numeric value for reads
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_os_file_reads",
+			"Innodb_os_file_writes",
+			"Innodb_os_file_fsyncs",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Unsuccessful parse for OS file writes missing data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse for OS file writes missing data ------------------------------------")
+		testSlice := []string{
+			"8782182 OS file reads, OS file writes 15635445, OS fsyncs", // Misplaced count for writes
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_os_file_reads",
+			"Innodb_os_file_writes",
+			"Innodb_os_file_fsyncs",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Successful parse for pending normal aio reads and writes", func(t *testing.T) {
+		pp.Println("For test: Successful parse for pending normal aio reads and writes ------------------------------------")
+		testSlice := []string{
+			"Pending normal aio reads: 0, aio writes: 0 \n",
+		}
+
+		want := map[string]int64{
+			"Innodb_pending_normal_aio_reads":  0,
+			"Innodb_pending_normal_aio_writes": 0,
+		}
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_normal_aio_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+	t.Run("Unsuccessful parse with incorrect formatting", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse with incorrect formatting ------------------------------------")
+		testSlice := []string{
+			"Pending normal aio reads: none, aio writes: zero \n", // Non-numeric values for reads and writes
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_normal_aio_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Unsuccessful parse with missing data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse with missing data ------------------------------------")
+		testSlice := []string{
+			"Pending normal aio reads: , aio writes: \n", // Missing numeric values
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_normal_aio_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+	t.Run("Successful parse for pending normal aio reads and writes with detailed structure", func(t *testing.T) {
+		pp.Println("For test: Successful parse for pending normal aio reads and writes with detailed structure ------------------------------------")
+		// row := []string{"data", "Pending", "normal", "aio", "reads:", "0", "[0,", "0]", ",", "aio", "writes:", "0", "[0,", "0]"} // Correctly structured row with 14 elements
+		testSlice := []string{
+			"Pending normal aio reads: 0 [0, 0] , aio writes: 0 [0, 0] ,",
+		}
+
+		want := map[string]int64{
+			"Innodb_pending_normal_aio_reads":  0,
+			"Innodb_pending_normal_aio_writes": 0,
+		}
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_normal_aio_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+	t.Run("Unsuccessful parse with incorrect number format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse with incorrect number format ------------------------------------")
+		testSlice := []string{
+			"Pending normal aio reads: zero [0, 0] , aio writes: none [0, 0] ,", // Non-numeric values for reads and writes
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_normal_aio_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Unsuccessful parse with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse with incomplete data ------------------------------------")
+		testSlice := []string{
+			"Pending normal aio reads:  [0, 0] , aio writes:  [0, 0] ,", // Missing numeric values for reads and writes
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_normal_aio_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Successful parse for pending normal aio reads and writes with 4 elements", func(t *testing.T) {
+		pp.Println("For test: Successful parse for pending normal aio reads and writes with 4 elements------------------------------------")
+		testSlice := []string{
+			"Pending normal aio reads: [1, 1, 1, 1] , aio writes: [1, 1, 1, 1] ,", // TODO: what if we provide -1,
+		}
+
+		want := map[string]int64{
+			"Innodb_pending_normal_aio_reads":  4,
+			"Innodb_pending_normal_aio_writes": 4,
+		}
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_normal_aio_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful parse with invalid values in the array", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse with invalid values in the array------------------------------------")
+		testSlice := []string{
+			"Pending normal aio reads: [-1, -1, -1, -1] , aio writes: [-1, -1, -1, -1] ,", // Invalid negative values
+		}
+		lol := true
+		_ = lol
+		want := map[string]int64{} // No valid data expected to be parsed
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_normal_aio_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Successful ibuf aio reads", func(t *testing.T) {
+		pp.Println("For test: Successful parse for pending normal aio reads and writes with 4 elements------------------------------------")
+		testSlice := []string{
+			"ibuf aio reads: 1, log i/o's: 1, sync i/o's: 1",
+		}
+		testSliceEmpty := []string{
+			"ibuf aio reads:, log i/o's:, sync i/o's:",
+		}
+
+		want := map[string]int64{
+			"Innodb_pending_ibuf_aio_reads": 1,
+			"Innodb_pending_aio_log_ios":    1,
+			"Innodb_pending_aio_sync_ios":   1,
+		}
+
+		wantEmpty := map[string]int64{
+			"Innodb_pending_ibuf_aio_reads": 0,
+			"Innodb_pending_aio_log_ios":    0,
+			"Innodb_pending_aio_sync_ios":   0,
+		}
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_aio_log_ios",
+			"Innodb_pending_aio_sync_ios",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+		tp.TestMetricParse(t, testSliceEmpty, wantEmpty, metricNames, true)
+	})
+
+	t.Run("Unsuccessful parse due to incorrect formatting", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse due to incorrect formatting------------------------------------")
+		testSlice := []string{
+			"ibuf aio reads: chama, log i/o's: 1, sync i/o's: 1 \n", // Missing colon after 'reads'
+		}
+
+		want := map[string]int64{} // No valid data expected to be parsed
+
+		metricNames := []string{
+			"Innodb_pending_ibuf_aio_reads",
+			"Innodb_pending_aio_log_ios",
+			"Innodb_pending_aio_sync_ios",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+	t.Run("Unsuccessful parse with invalid numeric values", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse with invalid numeric values------------------------------------")
+		testSlice := []string{
+			"ibuf aio reads: one, log i/o's: one, sync i/o's: one", // Non-numeric values
+		}
+
+		want := map[string]int64{} // No valid data expected to be parsed
+
+		metricNames := []string{
+			"Innodb_pending_ibuf_aio_reads",
+			"Innodb_pending_aio_log_ios",
+			"Innodb_pending_aio_sync_ios",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+	t.Run("Successful Pending flushes (fsync)", func(t *testing.T) {
+		pp.Println("For test: Successful parse Pending flushes------------------------------------")
+		testSlice := []string{
+			"Pending flushes (fsync): 69420 \n",
+		}
+
+		testSlice1 := []string{
+			"Pending flushes (fsync) log: 69; buffer pool: 420 \n",
+		}
+
+		want := map[string]int64{
+			"Innodb_pending_buffer_pool_flushes": 69420,
+		}
+
+		want1 := map[string]int64{
+			"Innodb_pending_log_flushes":         69,
+			"Innodb_pending_buffer_pool_flushes": 420,
+		}
+
+		metricNames := []string{
+			"Innodb_pending_buffer_pool_flushes",
+		}
+
+		metricNames1 := []string{
+			"Innodb_pending_log_flushes",
+			"Innodb_pending_buffer_pool_flushes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+		tp.TestMetricParse(t, testSlice1, want1, metricNames1, true)
+	})
+
+	t.Run("Unsuccessful parse due to incorrect formatting", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse due to incorrect formatting------------------------------------")
+		testSlice := []string{
+			"Pending flushes (fsync):", // Missing numeric value
+		}
+
+		want := map[string]int64{} // No valid data expected to be parsed
+
+		metricNames := []string{
+			"Innodb_pending_buffer_pool_flushes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Unsuccessful parse with invalid numeric values", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse with invalid numeric values------------------------------------")
+		testSlice := []string{
+			"Pending flushes (fsync): not_a_number \n", // Non-numeric value
+		}
+
+		want := map[string]int64{} // No valid data expected to be parsed
+
+		metricNames := []string{
+			"Innodb_pending_buffer_pool_flushes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+}
