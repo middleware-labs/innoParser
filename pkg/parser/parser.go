@@ -244,27 +244,27 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			// ---TRANSACTION 0, not started, process no 13510, OS thread id 1170446656
 			sp.updateCummulativeIntMetricByConstant("Innodb_current_transactions", 1)
 			if strings.Index(line, "ACTIVE") > 0 {
-				sp.updateCummulativeIntMetricByConstant("Innodb_current_transactions", 1)
-			} else if strings.Index(line, "read views open inside InnoDB") > 0 {
-				// 1 read views open inside InnoDB
-				sp.recordAGaugeLineMetric("Innodb_read_views", 0, row, lineMetricScraper)
-			} else if strings.Index(line, "mysql tables in use") == 0 {
-				sp.recordACummalativeLineMetric("Innodb_tables_in_use", 4, row, lineMetricScraper)
-				sp.recordACummalativeLineMetric("Innodb_locked_tables", 6, row, lineMetricScraper)
-			} else if txn_seen && strings.Index(line, "lock struct(S)") > 0 {
-				// 23 lock struct(s), heap size 3024, undo log entries 27
-				// LOCK WAIT 12 lock struct(s), heap size 3024, undo log entries 5
-				// LOCK WAIT 2 lock struct(s), heap size 368
-				if strings.Index(line, "LOCK WAIT") == 0 {
-					sp.recordAGaugeLineMetric("Innodb_lock_structs", 2, row, lineMetricScraper)
-					sp.updateCummulativeIntMetricByConstant("Innodb_locked_transactions", 1)
-				} else if strings.Index(line, "ROLLING BACK") == 0 {
-					// ROLLING BACK 127539 lock struct(s), heap size 15201832,
-					// 4411492 row lock(s), undo log entries 1042488
-					sp.recordAGaugeLineMetric("Innodb_lock_structs", 2, row, lineMetricScraper)
-				} else {
-					sp.recordAGaugeLineMetric("Innodb_lock_structs", 0, row, lineMetricScraper)
-				}
+				sp.updateCummulativeIntMetricByConstant("Innodb_active_transactions", 1)
+			}
+		} else if strings.Index(line, "read views open inside InnoDB") > 0 {
+			// 1 read views open inside InnoDB
+			sp.recordAGaugeLineMetric("Innodb_read_views", 0, row, lineMetricScraper)
+		} else if strings.Index(line, "mysql tables in use") == 0 {
+			sp.recordACummalativeLineMetric("Innodb_tables_in_use", 4, row, lineMetricScraper)
+			sp.recordACummalativeLineMetric("Innodb_locked_tables", 6, row, lineMetricScraper)
+		} else if txn_seen && strings.Index(line, "lock struct(S)") > 0 {
+			// 23 lock struct(s), heap size 3024, undo log entries 27
+			// LOCK WAIT 12 lock struct(s), heap size 3024, undo log entries 5
+			// LOCK WAIT 2 lock struct(s), heap size 368
+			if strings.Index(line, "LOCK WAIT") == 0 {
+				sp.recordAGaugeLineMetric("Innodb_lock_structs", 2, row, lineMetricScraper)
+				sp.updateCummulativeIntMetricByConstant("Innodb_locked_transactions", 1)
+			} else if strings.Index(line, "ROLLING BACK") == 0 {
+				// ROLLING BACK 127539 lock struct(s), heap size 15201832,
+				// 4411492 row lock(s), undo log entries 1042488
+				sp.recordAGaugeLineMetric("Innodb_lock_structs", 2, row, lineMetricScraper)
+			} else {
+				sp.recordAGaugeLineMetric("Innodb_lock_structs", 0, row, lineMetricScraper)
 			}
 		} else if strings.Index(line, " OS file reads, ") > 0 { // -----------------------------------------File I/O --------------------------------
 			// 8782182 OS file reads, 15635445 OS file writes, 947800 OS

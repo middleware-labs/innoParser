@@ -770,7 +770,6 @@ func TestInsertBufferAndAdaptiveHashRate(t *testing.T) {
 		assert.Nil(t, err, "Should be able to create a Test Parser")
 		tp.TestMetricParse(t, testSlice, want, metricNames, false)
 	})
-
 }
 
 // //TODO thinking about testing strats for transactions. It would require some more thought.
