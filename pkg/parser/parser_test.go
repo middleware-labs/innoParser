@@ -1467,5 +1467,284 @@ func TestFileIO(t *testing.T) {
 		assert.Nil(t, err, "Should be able to create a Test Parser")
 		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
 	})
+}
+
+func TestBufferPoolAndMemory(t *testing.T) {
+	t.Run("Successful log I/Os recording", func(t *testing.T) {
+		pp.Println("For test: Successful log I/Os recording-------------------------------------")
+
+		testSlice := []string{
+			"3430041 log i/o's done, 17.44 log i/o's/second\n",
+			"520835887 log i/o's done, 17.28 log i/o's/second, 518724686 syncs, 2980893 checkpoints\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_log_writes": 520835887, // We use the larger value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_log_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful log I/Os recording with malformed log entry", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful log I/Os recording with malformed log entry")
+		testSlice := []string{
+			"log i/o's done, no number given, 17.44 log i/o's/second\n",
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_log_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful log I/Os recording with missing metric", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful log I/Os recording with missing metric")
+		testSlice := []string{
+			"17.44 log i/o's/second, no log i/o's done reported\n",
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_log_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Successful pending log and checkpoint writes recording", func(t *testing.T) {
+		pp.Println("For test: Successful pending log and checkpoint writes recording-------------------------------------")
+
+		testSlice := []string{
+			"0 pending log writes, 0 pending chkp writes\n",
+			"15 pending log writes, 20 pending chkp writes\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_pending_log_writes":        15,
+			"Innodb_pending_checkpoint_writes": 20,
+		}
+
+		metricNames := []string{
+			"Innodb_pending_log_writes",
+			"Innodb_pending_checkpoint_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful pending log writes recording with non-numeric values", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful pending log writes recording with non-numeric values")
+		testSlice := []string{
+			"ten pending log writes, twenty pending chkp writes\n",
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_pending_log_writes",
+			"Innodb_pending_checkpoint_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful pending log writes with incomplete data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful pending log writes with incomplete data")
+		testSlice := []string{
+			"15 pending log writes\n", // Missing checkpoint writes
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_pending_log_writes",
+			"Innodb_pending_checkpoint_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful log sequence number recording", func(t *testing.T) {
+		pp.Println("For test: Successful log sequence number recording-------------------------------------")
+
+		testSlice := []string{
+			"Log sequence number 272588624\n",
+			"Log sequence number 999999999\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_lsn_current": 999999999,
+		}
+
+		metricNames := []string{
+			"Innodb_lsn_current",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful log sequence number recording with no number", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful log sequence number recording with no number")
+		testSlice := []string{
+			"Log sequence number \n", // No number provided
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_lsn_current",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful log sequence number recording with invalid format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful log sequence number recording with invalid format")
+		testSlice := []string{
+			"Log sequence number abcdefghijk\n", // Non-numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_lsn_current",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful log flushed recording", func(t *testing.T) {
+		pp.Println("For test: Successful log flushed recording-------------------------------------")
+
+		testSlice := []string{
+			"Log flushed up to   272588624\n",
+			"Log flushed up to   999999999\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_lsn_flushed": 999999999, // We use the higher value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_lsn_flushed",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful log flushed recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful log flushed recording with non-numeric value")
+		testSlice := []string{
+			"Log flushed up to   abcde\n", // Invalid non-numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_lsn_flushed",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful log flushed recording with incomplete log entry", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful log flushed recording with incomplete log entry")
+		testSlice := []string{
+			"Log flushed up to   \n", // Missing number
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_lsn_flushed",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Successful last checkpoint recording", func(t *testing.T) {
+		pp.Println("For test: Successful last checkpoint recording-------------------------------------")
+
+		testSlice := []string{
+			"Last checkpoint at  272588624\n",
+			"Last checkpoint at  888888888\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_lsn_last_checkpoint": 888888888, // We use the higher value for this example
+		}
+
+		metricNames := []string{
+			"Innodb_lsn_last_checkpoint",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful last checkpoint recording with non-numeric value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful last checkpoint recording with non-numeric value")
+		testSlice := []string{
+			"Last checkpoint at  abcdef\n", // Invalid non-numeric value
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_lsn_last_checkpoint",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful last checkpoint recording with missing value", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful last checkpoint recording with missing value")
+		testSlice := []string{
+			"Last checkpoint at  \n", // Missing number
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_lsn_last_checkpoint",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
 
 }
