@@ -375,8 +375,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			}
 		} else if strings.Index(line, " log i/o's done, ") > 0 { // ---------------------------------------------------------LOGS--------------------------------------------------------------------------
 			// 3430041 log i/o's done, 17.44 log i/o's/second
-			// 520835887 log i/o's done, 17.28 log i/o's/second, 518724686
-			// syncs, 2980893 checkpoints
+			// 520835887 log i/o's done, 17.28 log i/o's/second, 518724686 syncs, 2980893 checkpoints
 			sp.recordAGaugeLineMetric("Innodb_log_writes", 0, row, lineMetricScraper)
 		} else if strings.Index(line, " pending log writes, ") > 0 {
 			// 0 pending log writes, 0 pending chkp writes
