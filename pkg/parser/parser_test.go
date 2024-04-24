@@ -773,3 +773,347 @@ func TestInsertBufferAndAdaptiveHashRate(t *testing.T) {
 }
 
 // //TODO thinking about testing strats for transactions. It would require some more thought.
+func TestTransactions(t *testing.T) {
+	t.Run("Successful scrape for the number of transactions", func(t *testing.T) {
+		pp.Println("For test: Successful scrape for the number of transactions------------------------------------")
+		testSlice := []string{
+			"Trx id counter 45356 \n",
+			"Purge done for trx's n:o < 45352 undo n:o < 5 state: running but idle \n",
+			"History list length 5 \n",
+			"LIST OF TRANSACTIONS FOR EACH SESSION: \n",
+			"---TRANSACTION 413502271553536, active 32 sec \n",
+			"4 lock struct(s), heap size 3764, 2 row lock(s) \n",
+			"---TRANSACTION 413502271552728, active 18 sec \n",
+			"2 lock struct(s), heap size 2952, 1 row lock(s) \n",
+			"---TRANSACTION 413502271551920, not started \n",
+			"0 lock struct(s), heap size 1128, 0 row lock(s) \n",
+			"---TRANSACTION 413502271551112, active 5 sec \n",
+			"3 lock struct(s), heap size 3432, 5 row lock(s) \n",
+		}
+
+		want := map[string]int64{
+			"Innodb_history_list_length":  5,
+			"Innodb_current_transactions": 4,
+			"Innodb_active_transactions":  3,
+		}
+
+		metricNames := []string{
+			"Innodb_history_list_length",
+			"Innodb_current_transactions",
+			"Innodb_active_transactions",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+
+	})
+
+	t.Run("Unsuccessful scrape with incorrect format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful scrape with incorrect format------------------------------------")
+		testSlice := []string{
+			"Transaction id counter 45356 \n",                                    // Incorrect keyword 'Transaction'
+			"Purge done for trx's n:o < undo n:o < 5 state: running but idle \n", // Missing transaction number
+			"History list length \n",                                             // Missing length value
+			"LIST OF TRANSACTIONS FOR EACH SESSION: \n",
+			"---TRANSACTION 413502271553536, active \n", // Missing active time
+			"4 lock struct(s), heap size 3764, 2 row lock(s) \n",
+		}
+
+		want := map[string]int64{} // No metrics should be recorded due to incorrect formatting
+
+		metricNames := []string{
+			"Innodb_history_list_length",
+			"Innodb_current_transactions",
+			"Innodb_active_transactions",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expecting false because of incorrect format
+	})
+
+	t.Run("Unsuccessful scrape with scrambled data fields", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful scrape with scrambled data fields------------------------------------")
+		testSlice := []string{
+			"Trx id counter 45356 \n",
+			"Purge done for trax's no < 45352 undo no < 5 state: running but idle \n", // "trx's" misspelled as "trax's"
+			"History list length five \n", // "5" misspelled as "five"
+			"LIST OF TRANSACTIONS FOR EACH SESSION: \n",
+			"---TRANSACTION 413502271553536, active thirty-two sec \n", // "32" written as "thirty-two"
+			"four lock struct(s), heap size 3764, two row lock(s) \n",  // Numerals written out as words
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_history_list_length",
+			"Innodb_current_transactions",
+			"Innodb_active_transactions",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expecting false because data fields are not in the expected numeric format
+	})
+
+	t.Run("Successful read views open inside InnoDB", func(t *testing.T) {
+		pp.Println("For test: Successful read views open inside InnoDB-------------------------------------")
+
+		testSlice := []string{
+			"1 read views open inside InnoDB\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_read_views": 1,
+		}
+
+		metricNames := []string{
+			"Innodb_read_views",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful read views with invalid string", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful read views with invalid string")
+		testSlice := []string{
+			"No read views open inside InnoDB\n",
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_read_views",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful read views invalid numeric value", func(t *testing.T) {
+		testSlice := []string{
+			"Many read views open inside InnoDB\n",
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_read_views",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Successful mysql tables in use and locked", func(t *testing.T) {
+		pp.Println("For test: Successful mysql tables in use and locked-------------------------------------")
+
+		testSlice := []string{
+			"mysql tables in use 2, locked 2\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_tables_in_use": 2,
+			"Innodb_locked_tables": 2,
+		}
+
+		metricNames := []string{
+			"Innodb_tables_in_use",
+			"Innodb_locked_tables",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful mysql tables in use with invalid format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful mysql tables in use with invalid format")
+		testSlice := []string{
+			"mysql tables in use two, locked two\n",
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_tables_in_use",
+			"Innodb_locked_tables",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+
+	t.Run("Unsuccessful mysql tables in use missing data", func(t *testing.T) {
+		testSlice := []string{
+			"mysql tables in use, locked\n",
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_tables_in_use",
+			"Innodb_locked_tables",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false)
+	})
+	t.Run("Successful lock struct(s) recording", func(t *testing.T) {
+		pp.Println("For test: Successful waiting lock struct(s) recording-------------------------------------")
+
+		testSlice := []string{
+			"Trx id counter 45356 \n",
+			"......... \n",
+			"23 lock struct(s), heap size 3024, undo log entries 27 \n",
+
+			"LOCK WAIT 12 lock struct(s), heap size 3024, undo log entries 5 \n",
+
+			"LOCK WAIT 12 lock struct(s), heap size 3024, undo log entries 5 \n",
+		}
+
+		want := map[string]int64{
+			"Innodb_lock_structs":        12,
+			"Innodb_locked_transactions": 2,
+		}
+
+		metricNames := []string{
+			"Innodb_lock_structs",
+			"Innodb_lock_transactions",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+	t.Run("Unsuccessful lock struct(s) recording with malformed inputs", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful lock struct(s) recording with malformed inputs-------------------------------------")
+
+		// Including various malformed lines to check robustness
+		testSlice := []string{
+			"Trx id counter 45356 \n", // Irrelevant line for lock struct recording
+			"......... \n",            // Irrelevant line for lock struct recording
+			"23 lock struct(s), heap size random, undo log entries unknown \n",       // Malformed lock struct entry
+			"LOCK WAIT twelve lock struct(s), heap size 3024, undo log entries 5 \n", // Non-numeric lock struct count
+		}
+
+		want := map[string]int64{
+			"Innodb_lock_structs":        0, // Expecting no correct entries to be recorded
+			"Innodb_locked_transactions": 0, // Expecting no increments due to incorrect LOCK WAIT format
+		}
+
+		metricNames := []string{
+			"Innodb_lock_structs",
+			"Innodb_locked_transactions",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Successful lock struct(s) while rolling back", func(t *testing.T) {
+		pp.Println("For test: Successful parse of lock struct(s) while rolling back")
+		testSlice := []string{
+			"Trx id counter 45356 \n",
+			"........... \n",
+			"ROLLING BACK 127539 lock struct(s), heap size 15201832 \n",
+		}
+
+		want := map[string]int64{
+			"Innodb_lock_structs": 127539,
+		}
+
+		metricNames := []string{
+			"Innodb_lock_structs",
+		}
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+	t.Run("Unsuccessful lock struct(s) while rolling back with incorrect format", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful parse of lock struct(s) while rolling back with incorrect format")
+		testSlice := []string{
+			"Trx id counter 45356 \n",
+			"........... \n",
+			"ROLLING BACK twelve lock struct(s), heap size 15201832 \n", // Non-numeric lock struct count
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_lock_structs",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Unsuccessful lock struct(s) recording with missing data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful lock struct(s) recording with missing data")
+		testSlice := []string{
+			"Trx id counter 45356 \n",
+			"........... \n",
+			"lock struct(s), heap size 3024, undo log entries 27\n", // Missing count before 'lock struct(s)'
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_lock_structs",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+	t.Run("Successful lock struct(s) while rolling back", func(t *testing.T) {
+		pp.Println("For test: Successful parse of lock struct(s) while rolling back")
+		testSlice := []string{
+			"Trx id counter 45356 \n",
+			"........... \n",
+
+			"23 lock struct(s), heap size 3024, undo log entries 27\n",
+		}
+
+		want := map[string]int64{
+			"Innodb_lock_structs": 23,
+		}
+
+		metricNames := []string{
+			"Innodb_lock_structs",
+		}
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+
+	t.Run("Unsuccessful lock struct(s) recording with missing data", func(t *testing.T) {
+		pp.Println("For test: Unsuccessful lock struct(s) recording with missing data")
+		testSlice := []string{
+			"Trx id counter 45356 \n",
+			"........... \n",
+			"lock struct(s), heap size 3024, undo log entries 27\n", // Missing count before 'lock struct(s)'
+		}
+
+		want := map[string]int64{}
+
+		metricNames := []string{
+			"Innodb_lock_structs",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
+	})
+
+}
