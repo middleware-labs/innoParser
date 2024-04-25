@@ -8,7 +8,7 @@ import (
 TODO : All these strings type in these structs should be enums. I.E. All the metric names or SHOULD IT?
 */
 type Rate struct {
-	valuetype              string
+	value_type             string
 	input_type             string
 	monotonic              bool
 	aggregationTemporality string
@@ -16,7 +16,7 @@ type Rate struct {
 
 func newRate(isMonotonic bool) Rate {
 	return Rate{
-		valuetype:              "int",
+		value_type:             "int",
 		input_type:             "string",
 		monotonic:              isMonotonic,
 		aggregationTemporality: "cummulative",
@@ -24,12 +24,12 @@ func newRate(isMonotonic bool) Rate {
 }
 
 type Gauge struct {
-	valuetype string
+	value_type string
 }
 
 func newGauge() Gauge {
 	return Gauge{
-		valuetype: "int",
+		value_type: "int",
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 
+	"github.com/k0kubun/pp"
 	"gopkg.in/yaml.v2"
 )
 
@@ -52,7 +53,6 @@ func (ex *Exporter) Export() {
 				continue
 			}
 			ex.AllRateMetricInfo = append(ex.AllRateMetricInfo, *newRateMetricInfo)
-			// pp.Print(rateMetricInfo)
 		} else if metricDetail.MetricType == MONOTONIC {
 			newRateMetricInfo, err := NewRateMetricInfo(metricDetail.NewName, metricDetail.Description, true)
 			if err != nil {
@@ -73,6 +73,9 @@ func (ex *Exporter) Export() {
 			// pp.Print(gaugeMetricInfo)
 		}
 	}
+
+	pp.Println(ex.AllGaugeMetricInfo)
+	pp.Println(ex.AllRateMetricInfo)
 
 	for _, rateMetricInfo := range ex.AllRateMetricInfo {
 		metricYaml := map[string]RateMetricInfoYaml{

@@ -5,10 +5,10 @@ package exporter
 // )
 
 type RateYaml struct {
-	ValueType              string `yaml:value_type`
-	InputType              string `yaml:input_type`
-	Montonic               bool   `yaml:monotonic`
-	AggregationTemporality string `yaml:aggregation_temporality`
+	ValueType              string `yaml:"value_type"`
+	InputType              string `yaml:"input_type"`
+	Montonic               bool   `yaml:"monotonic"`
+	AggregationTemporality string `yaml:"aggregation_temporality"`
 }
 
 func NewRateYaml(
@@ -23,7 +23,7 @@ func NewRateYaml(
 }
 
 type GaugeYaml struct {
-	ValueType string `yaml:value_type`
+	ValueType string `yaml:"value_type"`
 }
 
 func NewGaugeYaml() *GaugeYaml {
