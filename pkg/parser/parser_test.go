@@ -2,8 +2,10 @@ package parser
 
 import (
 	"fmt"
-	"innoParser/pkg/sqlclient"
+
 	"testing"
+
+	"github.com/middleware-labs/innoParser/pkg/sqlclient"
 
 	"github.com/k0kubun/pp"
 	"github.com/stretchr/testify/assert"

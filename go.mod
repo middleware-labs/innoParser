@@ -1,4 +1,4 @@
-module innoParser
+module github.com/middleware-labs/innoParser
 
 go 1.22.2
 

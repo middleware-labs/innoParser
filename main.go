@@ -2,10 +2,12 @@ package main
 
 import (
 	"fmt"
-	"innoParser/pkg/exporter"
-	"innoParser/pkg/parser"
-	"innoParser/pkg/sqlclient"
 	"log"
+
+	"github.com/middleware-labs/innoParser/pkg/exporter"
+	"github.com/middleware-labs/innoParser/pkg/sqlclient"
+
+	"github.com/middleware-labs/innoParser/pkg/parser"
 
 	"github.com/k0kubun/pp"
 )
@@ -25,8 +27,8 @@ func main() {
 	metrics, errs := innodbparser.ParseStatus()
 	_ = metrics
 	// fmt.Println(metrics)
-	// pp.Print(metrics)
-	// pp.Print(errs)
+	pp.Print(metrics)
+	pp.Print(errs)
 	total_errs := 0
 	for key, val := range errs {
 		if errs[key][0] != nil {
@@ -37,7 +39,7 @@ func main() {
 
 	exporter := exporter.NewExporter(*innodbparser.Recorder)
 	exporter.Export()
-	// pp.Print(exporter.AllGaugeMetricInfo)
-	// pp.Print(exporter.AllRateMetricInfo)
+	pp.Print(exporter.AllGaugeMetricInfo)
+	pp.Print(exporter.AllRateMetricInfo)
 	pp.Print(exporter.Errs)
 }

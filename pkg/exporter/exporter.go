@@ -2,9 +2,10 @@ package exporter
 
 import (
 	"fmt"
-	"innoParser/pkg/parser"
 	"log"
 	"os"
+
+	"github.com/middleware-labs/innoParser/pkg/parser"
 
 	"github.com/k0kubun/pp"
 	"gopkg.in/yaml.v2"

@@ -2,13 +2,14 @@ package parser
 
 import (
 	"fmt"
-	"innoParser/pkg/sqlclient"
+
 	"log"
 	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/k0kubun/pp"
+	"github.com/middleware-labs/innoParser/pkg/sqlclient"
 )
 
 /*
