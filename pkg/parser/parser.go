@@ -84,7 +84,7 @@ func (sp *InnodbStatusParser) recordACummalativeLineMetricFunc(
 	// sp.Recorder.recordError(metricName, err)
 }
 
-func (sp *InnodbStatusParser) updateCummulativeFloatMetricByConstantFunc(
+func (sp *InnodbStatusParser) updatecumulativeFloatMetricByConstantFunc(
 	metricName string,
 	metricPosition int,
 	rowToScrape []string,
@@ -100,7 +100,7 @@ func (sp *InnodbStatusParser) updateCummulativeFloatMetricByConstantFunc(
 	// sp.Recorder.recordError(metricName, err)
 }
 
-func (sp *InnodbStatusParser) updateCummulativeIntMetricByConstant(
+func (sp *InnodbStatusParser) updatecumulativeIntMetricByConstant(
 	metricName string,
 	increment int64,
 ) {
@@ -217,7 +217,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 						Innodb_semaphore_waits : 1
 						Innodb_semaphore_wait_time: 1000
 
-					Now as the above metrics are of cummulative Type, we gon increment them the next time we see the line. Right?
+					Now as the above metrics are of cumulative Type, we gon increment them the next time we see the line. Right?
 					The line is like:
 					<--Thread 907205 has waited at handler/ha_innodb.cc line 7156 for <random-stuff-here> seconds the semaphore:>
 					As we cannot figure out the time we don't increment it.
@@ -227,10 +227,10 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 					Currently we are incrementing, but this might be wrong.
 			*/
 			// --Thread 907205 has waited at handler/ha_innodb.cc line 7156 for 1.00 seconds the semaphore:
-			sp.updateCummulativeIntMetricByConstant("Innodb_semaphore_waits", 1)
+			sp.updatecumulativeIntMetricByConstant("Innodb_semaphore_waits", 1)
 			// sp.recordACummalativeLineMetric("Innodb_semaphore_wait_time")
 			f := func(val float64) int64 { return int64(val * 1000) } // TODO
-			sp.updateCummulativeFloatMetricByConstantFunc("Innodb_semaphore_wait_time", 9, row, f, lineMetricScraper)
+			sp.updatecumulativeFloatMetricByConstantFunc("Innodb_semaphore_wait_time", 9, row, f, lineMetricScraper)
 		} else if strings.Index(line, "Trx id counter") == 0 { // -------------------------------------Transactions--------------------------------------
 			//  The beginning of the TRANSACTIONS section: start counting
 			//  transactions
@@ -242,12 +242,12 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			sp.recordAGaugeLineMetric("Innodb_history_list_length", 3, row, lineMetricScraper)
 		} else if txn_seen && strings.Index(line, "---TRANSACTION") == 0 {
 			// ---TRANSACTION 0, not started, process no 13510, OS thread id 1170446656
-			sp.updateCummulativeIntMetricByConstant("Innodb_current_transactions", 1)
+			sp.updatecumulativeIntMetricByConstant("Innodb_current_transactions", 1)
 			//NEED Review
 			//"---TRANSACTION 413502271553536, active 32 sec":  do we count this as an active transaction
 			// My query answers like above
 			if strings.Index(line, "ACTIVE") > 0 || strings.Index(line, "active") > 0 { //Datadog has only check of "ACTIVE"
-				sp.updateCummulativeIntMetricByConstant("Innodb_active_transactions", 1)
+				sp.updatecumulativeIntMetricByConstant("Innodb_active_transactions", 1)
 			}
 		} else if strings.Index(line, "read views open inside InnoDB") > 0 {
 			// 1 read views open inside InnoDB
@@ -262,7 +262,7 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 			// LOCK WAIT 2 lock struct(s), heap size 368
 			if strings.Index(line, "LOCK WAIT") == 0 {
 				sp.recordAGaugeLineMetric("Innodb_lock_structs", 2, row, lineMetricScraper)
-				sp.updateCummulativeIntMetricByConstant("Innodb_locked_transactions", 1)
+				sp.updatecumulativeIntMetricByConstant("Innodb_locked_transactions", 1)
 			} else if strings.Index(line, "ROLLING BACK") == 0 {
 				// ROLLING BACK 127539 lock struct(s), heap size 15201832,
 				// 4411492 row lock(s), undo log entries 1042488

@@ -19,7 +19,7 @@ func newRate(isMonotonic bool) Rate {
 		value_type:             "int",
 		input_type:             "string",
 		monotonic:              isMonotonic,
-		aggregationTemporality: "cummulative",
+		aggregationTemporality: "cumulative",
 	}
 }
 

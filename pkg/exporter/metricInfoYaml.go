@@ -18,7 +18,7 @@ func NewRateYaml(
 		ValueType:              "int",
 		InputType:              "string",
 		Montonic:               ismonotonic,
-		AggregationTemporality: "cummulative",
+		AggregationTemporality: "cumulative",
 	}
 }
 
