@@ -36,7 +36,8 @@ const (
 	PercentUnit              Unit = "{percent}" //
 	TablePerSecondUnit       Unit = "{table}/s"
 	FilePerSecondUnit        Unit = "{file}/s"
-	MicrosecondUnit          Unit = "ms" //
+	MicrosecondUnit          Unit = "ms"      //
+	EventUnit                Unit = "{event}" //
 	EventPerSecondUnit       Unit = "{event}/s"
 	RowPerSecondUnit         Unit = "{row}/s"      //
 	HitPerSecondUnit         Unit = "{hit}/s"      //
@@ -59,11 +60,12 @@ type MetricDetail struct {
 
 // INNODB_VARS maps the metric names to their new names, types, and descriptions
 var INNODB_VARS = map[string]MetricDetail{
-	"Innodb_data_reads":                    {"mysql.innodb.data_reads", RATE, "Rate of data read operations performed by InnoDB."},
-	"Innodb_data_writes":                   {"mysql.innodb.data_writes", RATE, "Rate of data write operations performed by InnoDB."},
-	"Innodb_os_log_fsyncs":                 {"mysql.innodb.os_log_fsyncs", RATE, "Rate at which fsync() operations are issued to the InnoDB log file."},
-	"Innodb_mutex_spin_waits":              {"mysql.innodb.mutex_spin_waits", RATE, "Rate of mutex spin waits in InnoDB, indicating contention within internal data structures."},
-	"Innodb_mutex_spin_rounds":             {"mysql.innodb.mutex_spin_rounds", RATE, "Rate of spin rounds per mutex spin in InnoDB, showing the effort needed to acquire a mutex."},
+	"Innodb_data_reads":        {"mysql.innodb.data_reads", RATE, "Rate of data read operations performed by InnoDB."},
+	"Innodb_data_writes":       {"mysql.innodb.data_writes", RATE, "Rate of data write operations performed by InnoDB."},
+	"Innodb_os_log_fsyncs":     {"mysql.innodb.os_log_fsyncs", RATE, "Rate at which fsync() operations are issued to the InnoDB log file."},
+	"Innodb_mutex_spin_waits":  {"mysql.innodb.mutex_spin_waits", RATE, "Rate of mutex spin waits in InnoDB, indicating contention within internal data structures."},
+	"Innodb_mutex_spin_rounds": {"mysql.innodb.mutex_spin_rounds", RATE, "Rate of spin rounds per mutex spin in InnoDB, showing the effort needed to acquire a mutex."},
+
 	"Innodb_mutex_os_waits":                {"mysql.innodb.mutex_os_waits", RATE, "Rate at which InnoDB operations need to wait for operating system level mutexes."},
 	"Innodb_row_lock_waits":                {"mysql.innodb.row_lock_waits", RATE, "Rate at which operations wait for row locks, indicative of contention on row-level data."},
 	"Innodb_row_lock_time":                 {"mysql.innodb.row_lock_time", RATE, "Total time spent waiting for row locks by operations in InnoDB."},

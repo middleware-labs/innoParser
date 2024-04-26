@@ -118,6 +118,11 @@ func (info MetricsInfoFromCSV) getUnitFromName(metricName string) (Unit, error) 
 		return ErrorUnit, nil
 	} else if unit == "block" {
 		return BlockUnit, nil
+	} else if unit == "event" {
+		if perUnitOK {
+			return EventPerSecondUnit, nil
+		}
+		return EventUnit, nil
 	} else if unit == "" {
 		return IntUnit, nil
 	} else {

@@ -41,7 +41,7 @@ func (ex *Exporter) Export(metricNames []string) {
 	for _, metricName := range metricNames {
 		metricDetail, ok := INNODB_VARS[metricName]
 		if !ok {
-			err := fmt.Errorf("exportor error: no info about the recorded metric: %s", metricName)
+			err := fmt.Errorf("exporter error: no info about the recorded metric: %s", metricName)
 			ex.recordError(metricName, err)
 		}
 

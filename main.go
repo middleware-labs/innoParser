@@ -51,7 +51,6 @@ func main() {
 	pp.Println(total_errs)
 	exporter := exporter.NewExporter(*innodbparser.Recorder)
 
-	// exporter.Export(parsedMetricNames)
 	exporter.Export(allMetricsNames)
 	pp.Print(exporter.AllGaugeMetricInfo)
 	pp.Print(exporter.AllRateMetricInfo)
