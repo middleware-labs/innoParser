@@ -80,9 +80,7 @@ func findUnit(metricName string) (Unit, error) {
 	info := AllMetricInfo
 	unit, err := info.getUnitFromName(metricName)
 	if err != nil {
-		// fmt.Println("Cant find unit for metric", metricName)
-		// fmt.Print(err)
-		err := fmt.Errorf("can't find unit for metric: %s", metricName)
+		err := fmt.Errorf("can't find unit for metric: %s, %s", metricName, err.Error())
 		return "", err
 	}
 	return unit, nil
