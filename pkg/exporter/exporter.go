@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/middleware-labs/innoParser/pkg/parser"
+	parser "github.com/middleware-labs/innoParser/pkg/metricParser"
 
 	"github.com/k0kubun/pp"
 	"gopkg.in/yaml.v2"
