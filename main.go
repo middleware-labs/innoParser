@@ -7,7 +7,7 @@ import (
 	"github.com/middleware-labs/innoParser/pkg/exporter"
 	"github.com/middleware-labs/innoParser/pkg/sqlclient"
 
-	"github.com/middleware-labs/innoParser/pkg/parser"
+	parser "github.com/middleware-labs/innoParser/pkg/metricParser"
 
 	"github.com/k0kubun/pp"
 )
