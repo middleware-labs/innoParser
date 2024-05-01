@@ -32,6 +32,10 @@ func NewInnodbStatusParser(client sqlclient.Client) (*InnodbStatusParser, error)
 	return r, nil
 }
 
+func (sp *InnodbStatusParser) SetInnodbStatusFromString(inputString string) {
+	sp.InnodbStatus = inputString
+}
+
 // TODO: This method should be of another sibiling struct
 func (sp *InnodbStatusParser) SetInnodbStatusFromSlice(inputLines []string) error {
 	status := ""
