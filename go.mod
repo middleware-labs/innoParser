@@ -7,8 +7,6 @@ require (
 	github.com/k0kubun/pp v3.0.1+incompatible
 )
 
-require github.com/opentracing/opentracing-go v1.2.0
-
 require (
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect

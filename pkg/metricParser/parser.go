@@ -23,11 +23,10 @@ type InnodbStatusParser struct {
 	ms           IntMetricScraper
 }
 
-func NewInnodbStatusParser(client sqlclient.Client) (*InnodbStatusParser, error) {
+func NewInnodbStatusParser() (*InnodbStatusParser, error) {
 	r := &InnodbStatusParser{
-		Recorder:    newMetricRecorder(), //error here
-		ms:          &LineMetricScraper{},
-		mySQLClient: client,
+		Recorder: newMetricRecorder(),
+		ms:       &LineMetricScraper{},
 	}
 	return r, nil
 }
@@ -47,8 +46,9 @@ func (sp *InnodbStatusParser) SetInnodbStatusFromSlice(inputLines []string) erro
 	return nil
 }
 
-func (sp *InnodbStatusParser) SetInnodbStatus() error {
+func (sp *InnodbStatusParser) SetInnodbStatusFromSQLClient(client sqlclient.Client) error {
 
+	sp.mySQLClient = client
 	InnodbStatus, err := sp.mySQLClient.GetInnodbStatus()
 	sp.InnodbStatus = InnodbStatus
 	// fmt.Println(sp.InnodbStatus)

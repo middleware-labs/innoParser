@@ -16,13 +16,12 @@ func main() {
 	client := sqlclient.NewMySQLClient()
 	// mockClient := sqlclient.NewMockMySQLClient("example_output_populated")
 
-	_ = client
-	innodbparser, err := parser.NewInnodbStatusParser(client)
+	innodbparser, err := parser.NewInnodbStatusParser()
 	if err != nil {
 		log.Fatal("Cannot create a new parser")
 	}
 
-	innodbparser.SetInnodbStatus()
+	innodbparser.SetInnodbStatusFromSQLClient(client)
 	pp.Print(innodbparser.InnodbStatus)
 	metrics, errs := innodbparser.ParseStatus()
 	_ = metrics
@@ -49,10 +48,10 @@ func main() {
 
 	pp.Println(allMetricsNames)
 	pp.Println(total_errs)
-	exporter := exporter.NewExporter(*innodbparser.Recorder)
+	// exporter := exporter.NewExporter(*innodbparser.Recorder)
 
-	exporter.Export(allMetricsNames)
-	pp.Print(exporter.AllGaugeMetricInfo)
-	pp.Print(exporter.AllRateMetricInfo)
-	pp.Print(exporter.Errs)
+	// exporter.Export(allMetricsNames)
+	// pp.Print(exporter.AllGaugeMetricInfo)
+	// pp.Print(exporter.AllRateMetricInfo)
+	// pp.Print(exporter.Errs)
 }
