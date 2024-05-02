@@ -34,8 +34,7 @@ func (tp *TestParser) TestMetricParse(
 	metricNames []string,
 	shouldSucceed bool,
 ) error {
-	client := sqlclient.NewMockMySQLClient("example_output_populated")
-	parser, err := NewInnodbStatusParser(client)
+	parser, err := NewInnodbStatusParser()
 	// pp.Println("------------------------------------------------------------------------", err)
 	if err != nil {
 		err := fmt.Errorf("could not create a new parser for testing %s", err.Error())
@@ -99,21 +98,19 @@ func (tp *TestParser) TestMetricParse(
 
 func TestFullParse(t *testing.T) {
 	t.Run("Constructor test", func(t *testing.T) {
-		client := sqlclient.NewMockMySQLClient("example_output_populated")
 		// Assume no error on client setup
-		parser, err := NewInnodbStatusParser(client)
+		parser, err := NewInnodbStatusParser()
 		assert.NoError(t, err)
 		assert.NotNil(t, parser.Recorder)
-		assert.Equal(t, client, parser.mySQLClient)
 	})
 
 	t.Run("Successful SetInnodbStatus ParseStatus", func(t *testing.T) {
 		client := sqlclient.NewMockMySQLClient("example_output_populated")
 
-		parser, err := NewInnodbStatusParser(client)
+		parser, err := NewInnodbStatusParser()
 		assert.NoError(t, err)
 
-		err = parser.SetInnodbStatus()
+		err = parser.SetInnodbStatusFromSQLClient(client)
 		assert.NoError(t, err)
 
 		metrics, errs := parser.ParseStatus()
