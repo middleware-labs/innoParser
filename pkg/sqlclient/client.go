@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/go-sql-driver/mysql"
+	"github.com/k0kubun/pp"
 )
 
 type client interface {
@@ -82,29 +83,6 @@ func (c *mySQLClient) getVersion() (string, error) {
 	return version, nil
 }
 
-// func ExtractInnodbTotalLargeMemoryAllocated(statusText string) (int64, error) {
-// 	// fmt.Println(statusText)
-// 	re := regexp.MustCompile(`Total large memory allocated (-?\d+)`)
-// 	matches := re.FindStringSubmatch(statusText)
-// 	fmt.Println("matches: ", matches)
-// 	if len(matches) < 2 {
-// 		return -1, fmt.Errorf("could not find 'Total large memory allocated' in the status output")
-// 	}
-// 	totalLargeMemoryAllocated, err := strconv.Atoi(matches[1])
-// 	if err != nil {
-// 		return -1, fmt.Errorf("failed to convert 'Total large memory allocated' value to int: %v", err)
-// 	}
-// 	const systemTotalMemory int64 = 1 << 40 // 1 TB of memory.
-
-// 	if int64(totalLargeMemoryAllocated) < 0 {
-// 		return -1, errors.New("invalid memory allocation: 'Total Large Memory Allocated' value is negative, which is not possible")
-// 	} else if int64(totalLargeMemoryAllocated) > systemTotalMemory {
-// 		return -1, fmt.Errorf("invalid memory allocation: 'Total Large Memory Allocated' value exceeds the system's total memory capacity of %d bytes", systemTotalMemory)
-// 	}
-
-// 	return int64(totalLargeMemoryAllocated), nil
-// }
-
 func GetInnodbStatus() (string, error) {
 	/*
 		TODO: The query SHOW ENGINE INNODB STATS returns a huge block of text, eventually create a struct
@@ -135,4 +113,58 @@ func GetInnodbStatus() (string, error) {
 	}
 
 	return status, nil
+}
+
+func GetPerfSchemas() {
+	queryStr := "SELECT schema_name, digest, digest_text, count_star, sum_timer_wait, sum_lock_time, sum_errors, sum_rows_affected, sum_rows_sent, sum_rows_examined, sum_select_scan, sum_select_full_join, sum_no_index_used, sum_no_good_index_used FROM performance_schema.events_statements_summary_by_digest WHERE digest_text NOT LIKE 'EXPLAIN %' OR digest_text IS NULL ORDER BY count_star DESC LIMIT 10000"
+
+	client := newMySQLClient()
+
+	// receiver := make([]*string, 14)
+
+	mysqlClient, ok := client.(*mySQLClient)
+	if !ok {
+		log.Fatalf("Failed to assert the type of the client to *mySQLClient")
+	}
+	if err := mysqlClient.Connect(); err != nil {
+		log.Fatalf("Failed to connect to database: %v", err)
+	}
+	fmt.Println("Connected to database successfully")
+
+	result, err := mysqlClient.client.Query(queryStr)
+	if err != nil {
+		pp.Println(err.Error())
+		return
+	}
+	var rows []string
+	for result.Next() {
+		var (
+			schemaName         sql.NullString
+			digest             string
+			digestText         sql.NullString // Handle NULL values
+			countStar          int
+			sumTimerWait       int64
+			sumLockTime        int64
+			sumErrors          int
+			sumRowsAffected    int64
+			sumRowsSent        int64
+			sumRowsExamined    int64
+			sumSelectScan      int
+			sumSelectFullJoin  int
+			sumNoIndexUsed     int
+			sumNoGoodIndexUsed int
+		)
+		err := result.Scan(&schemaName, &digest, &digestText, &countStar, &sumTimerWait, &sumLockTime, &sumErrors, &sumRowsAffected, &sumRowsSent, &sumRowsExamined, &sumSelectScan, &sumSelectFullJoin, &sumNoIndexUsed, &sumNoGoodIndexUsed)
+		if err != nil {
+			log.Fatalf("Failed to read row: %v", err)
+		}
+
+		// pp.Printf("\n\n\nDigest Test: %s", digestText)
+		// pp.Printf("\nTimer %d", sumTimerWait)
+
+		row := fmt.Sprintf("Schema: %s, Digest: %s, Digest Text: %s, Count Star: %d, Timer Wait: %d, Lock Time: %d, Errors: %d, Rows Affected: %d, Rows Sent: %d, Rows Examined: %d, Select Scan: %d, Full Join: %d, No Index Used: %d, No Good Index Used: %d",
+			schemaName, digest, digestText.String, countStar, sumTimerWait, sumLockTime, sumErrors, sumRowsAffected, sumRowsSent, sumRowsExamined, sumSelectScan, sumSelectFullJoin, sumNoIndexUsed, sumNoGoodIndexUsed)
+		rows = append(rows, row)
+	}
+	// pp.Println(len(rows))
 }
