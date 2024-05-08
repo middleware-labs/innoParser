@@ -5,9 +5,8 @@ import (
 
 	"testing"
 
-	"github.com/middleware-labs/innoParser/pkg/sqlclient"
-
 	"github.com/k0kubun/pp"
+	"github.com/middleware-labs/innoParser/pkg/sqlclient"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -1178,6 +1177,8 @@ func TestFileIO(t *testing.T) {
 		tp.TestMetricParse(t, testSlice, want, metricNames, false) // Expect this to be false indicating failure to parse correctly
 	})
 
+	// TODO: Pending normal aio reads: [0, 0, 0, 0, 0, 0] , aio writes: [0, 0, 0, 0] ,
+
 	t.Run("Successful parse for pending normal aio reads and writes", func(t *testing.T) {
 		pp.Println("For test: Successful parse for pending normal aio reads and writes ------------------------------------")
 		testSlice := []string{
@@ -1299,6 +1300,26 @@ func TestFileIO(t *testing.T) {
 		want := map[string]int64{
 			"Innodb_pending_normal_aio_reads":  4,
 			"Innodb_pending_normal_aio_writes": 4,
+		}
+
+		metricNames := []string{
+			"Innodb_pending_normal_aio_reads",
+			"Innodb_pending_normal_aio_writes",
+		}
+
+		tp, err := newTestParser(testSlice, metricNames)
+		assert.Nil(t, err, "Should be able to create a Test Parser")
+		tp.TestMetricParse(t, testSlice, want, metricNames, true)
+	})
+	t.Run("Successful parse for pending normal aio reads and writes with 4 elements", func(t *testing.T) {
+		pp.Println("For test: Successful parse for pending normal aio reads and writes with 4 elements------------------------------------")
+		testSlice := []string{
+			"Pending normal aio reads: [0, 0, 0, 0, 0, 0] , aio writes: [0, 0, 0, 0] ,",
+		}
+
+		want := map[string]int64{
+			"Innodb_pending_normal_aio_reads":  0,
+			"Innodb_pending_normal_aio_writes": 0,
 		}
 
 		metricNames := []string{

@@ -305,8 +305,37 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 				}
 			} else if len(row) == 18 {
 				// (len(row) == 18) Pending normal aio reads: 0 [0, 0, 0, 0] , aio writes: 0 [0, 0, 0, 0] ,
-				sp.recordAGaugeLineMetric("Innodb_pending_normal_aio_reads", 4, row, lineMetricScraper)
-				sp.recordAGaugeLineMetric("Innodb_pending_normal_aio_writes", 12, row, lineMetricScraper)
+
+				/* TODO: Pending normal aio reads: [0, 0, 0, 0, 0, 0] , aio writes: [0, 0, 0, 0] ,
+				Make this fix not this hacky. There can be cases where the reads and writes array would be arbitary lenght.
+				*/
+				_, err := strconv.Atoi(row[12])
+
+				if err != nil {
+					var totalReads, totalWrites int
+
+					// Loop through the relevant slices of row to sum up "reads" and "writes"
+					// Assuming the indices for reads are 4 to 9 and for writes are 13 to 18
+					for i := 4; i <= 9; i++ {
+						if readValue, err := strconv.Atoi(row[i]); err == nil {
+							totalReads += readValue
+						}
+					}
+					for i := 13; i <= 17; i++ {
+						if writeValue, err := strconv.Atoi(row[i]); err == nil {
+							totalWrites += writeValue
+						}
+					}
+
+					sp.updatecumulativeIntMetricByConstant("Innodb_pending_normal_aio_reads", int64(totalReads))
+					sp.updatecumulativeIntMetricByConstant("Innodb_pending_normal_aio_writes", int64(totalWrites))
+
+				} else {
+					sp.recordAGaugeLineMetric("Innodb_pending_normal_aio_reads", 4, row, lineMetricScraper)
+					sp.recordAGaugeLineMetric("Innodb_pending_normal_aio_writes", 12, row, lineMetricScraper)
+
+				}
+
 			} else if len(row) == 22 {
 				// (len(row) == 22)
 				// Pending normal aio reads: 0 [0, 0, 0, 0, 0, 0, 0, 0] , aio writes: 0 [0, 0, 0, 0] ,

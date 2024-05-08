@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/middleware-labs/innoParser/pkg/exporter"
 	"github.com/middleware-labs/innoParser/pkg/sqlclient"
 
 	parser "github.com/middleware-labs/innoParser/pkg/metricParser"
@@ -35,19 +34,19 @@ func main() {
 			total_errs += 1
 		}
 	}
-	parsedMetricNames := make([]string, 0)
-	for metricName, _ := range innodbparser.Recorder.Metrics {
-		parsedMetricNames = append(parsedMetricNames, metricName)
-	}
+	// parsedMetricNames := make([]string, 0)
+	// for metricName, _ := range innodbparser.Recorder.Metrics {
+	// 	parsedMetricNames = append(parsedMetricNames, metricName)
+	// }
 
-	pp.Println("Metrics parsed: ", parsedMetricNames)
-	allMetricsNames := make([]string, 0)
-	for metricName, _ := range exporter.INNODB_VARS {
-		allMetricsNames = append(allMetricsNames, metricName)
-	}
+	// pp.Println("Metrics parsed: ", parsedMetricNames)
+	// allMetricsNames := make([]string, 0)
+	// for metricName, _ := range exporter.INNODB_VARS {
+	// 	allMetricsNames = append(allMetricsNames, metricName)
+	// }
 
-	pp.Println(allMetricsNames)
-	pp.Println(total_errs)
+	// pp.Println(allMetricsNames)
+	// pp.Println(total_errs)
 	// exporter := exporter.NewExporter(*innodbparser.Recorder)
 
 	// exporter.Export(allMetricsNames)
