@@ -502,8 +502,6 @@ func (sp *InnodbStatusParser) ParseStatus() (map[string]int64, map[string][]erro
 		prevLine = line
 	}
 	//TODO Add Innodb_checkpoint_age
-	fmt.Println(len(sp.Recorder.Metrics))
-	fmt.Println(len(sp.Recorder.Errs))
 	return sp.Recorder.Metrics, sp.Recorder.Errs
 }
 
